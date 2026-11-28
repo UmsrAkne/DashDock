@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
     xmlns:behaviors="clr-namespace:DashDock.Behaviors"
+    xmlns:controls="clr-namespace:DashDock.Views.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:viewModels="clr-namespace:DashDock.ViewModels"
@@ -54,15 +55,8 @@
                 Grid.Row="1"
                 ClipToBounds="True"
                 CornerRadius="16">
-                <Border.Background>
-                    <ImageBrush ImageSource="{Binding ImagePath}" Stretch="UniformToFill" />
-                </Border.Background>
 
-                <!-- サイズ確保用のダミーImage（透明） -->
-                <Image
-                    Opacity="0"
-                    Source="{Binding ImagePath}"
-                    Stretch="Uniform" />
+                <controls:CrossFadeImage FadeDuration="0:0:0.5" Source="{Binding ImagePath}" />
             </Border>
         </Grid>
     </Border>
