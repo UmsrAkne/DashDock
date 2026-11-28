@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 
@@ -21,6 +22,20 @@ namespace DashDock.Views.Controls
                 typeof(CrossFadeImage),
                 new PropertyMetadata(new Duration(TimeSpan.FromMilliseconds(800))));
 
+        public readonly static DependencyProperty CornerRadiusProperty =
+            DependencyProperty.Register(
+                nameof(CornerRadius),
+                typeof(CornerRadius),
+                typeof(CrossFadeImage),
+                new PropertyMetadata(new CornerRadius(0)));
+
+        public readonly static DependencyProperty StretchProperty =
+            DependencyProperty.Register(
+                nameof(Stretch),
+                typeof(Stretch),
+                typeof(CrossFadeImage),
+                new PropertyMetadata(Stretch.UniformToFill));
+
         private bool isFrontActive;
 
         public CrossFadeImage()
@@ -36,6 +51,14 @@ namespace DashDock.Views.Controls
             set => SetValue(FadeDurationProperty, value);
         }
 
+        public CornerRadius CornerRadius
+        {
+            get => (CornerRadius)GetValue(CornerRadiusProperty);
+            set => SetValue(CornerRadiusProperty, value);
+        }
+
+        public Stretch Stretch { get => (Stretch)GetValue(StretchProperty); set => SetValue(StretchProperty, value); }
+
         private static void OnSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is CrossFadeImage control)
@@ -48,12 +71,12 @@ namespace DashDock.Views.Controls
         {
             if (string.IsNullOrEmpty(newPath))
             {
-                imageFront.Source = null;
-                imageBack.Source = null;
+                BorderFront.Background = null;
+                BorderBack.Background = null;
                 return;
             }
 
-            // 画像の読み込み（ファイルロック防止と描画パフォーマンス向上のためFreeze）
+            // 画像の読み込み
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
             bitmap.UriSource = new Uri(newPath, UriKind.RelativeOrAbsolute);
@@ -61,22 +84,28 @@ namespace DashDock.Views.Controls
             bitmap.EndInit();
             bitmap.Freeze();
 
+            // ImageBrush の生成
+            var brush = new ImageBrush(bitmap)
+            {
+                Stretch = Stretch,
+            };
+
+            brush.Freeze();
+
             var fadeIn = new DoubleAnimation(0.0, 1.0, FadeDuration);
             var fadeOut = new DoubleAnimation(1.0, 0.0, FadeDuration);
 
             if (isFrontActive)
             {
-                // front から back へフェード
-                imageBack.Source = bitmap;
-                imageBack.BeginAnimation(OpacityProperty, fadeIn);
-                imageFront.BeginAnimation(OpacityProperty, fadeOut);
+                BorderBack.Background = brush;
+                BorderBack.BeginAnimation(OpacityProperty, fadeIn);
+                BorderFront.BeginAnimation(OpacityProperty, fadeOut);
             }
             else
             {
-                // back から front へフェード
-                imageFront.Source = bitmap;
-                imageFront.BeginAnimation(OpacityProperty, fadeIn);
-                imageBack.BeginAnimation(OpacityProperty, fadeOut);
+                BorderFront.Background = brush;
+                BorderFront.BeginAnimation(OpacityProperty, fadeIn);
+                BorderBack.BeginAnimation(OpacityProperty, fadeOut);
             }
 
             isFrontActive = !isFrontActive;

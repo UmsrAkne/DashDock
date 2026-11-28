@@ -9,15 +9,14 @@
     d:DesignWidth="300"
     mc:Ignorable="d">
     <Grid>
-        <!-- 2枚の画像を重ねて配置 -->
-        <Image
-            x:Name="imageBack"
-            Opacity="0"
-            Stretch="UniformToFill" />
-        <Image
-            x:Name="imageFront"
-            Opacity="0"
-            Stretch="UniformToFill" />
-
+        <!-- 2枚の角丸Borderを重ねて配置 -->
+        <Border
+            x:Name="BorderBack"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Opacity="0" />
+        <Border
+            x:Name="BorderFront"
+            CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            Opacity="0" />
     </Grid>
 </UserControl>

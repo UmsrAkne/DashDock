@@ -56,7 +56,10 @@
                 ClipToBounds="True"
                 CornerRadius="16">
 
-                <controls:CrossFadeImage FadeDuration="0:0:0.5" Source="{Binding ImagePath}" />
+                <controls:CrossFadeImage
+                    CornerRadius="8"
+                    FadeDuration="0:0:0.5"
+                    Source="{Binding ImagePath}" />
             </Border>
         </Grid>
     </Border>
