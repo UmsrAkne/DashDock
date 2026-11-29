@@ -19,7 +19,13 @@ namespace DashDock.ViewModels
         private DateTime nextFetchTime;
         private TimeSpan remainingTimeToRefresh;
         private double refreshProgress;
-        private SolidColorBrush progressBarBrush = new (Colors.LightSkyBlue);
+        private GradientBrush progressBarBrush = new LinearGradientBrush(
+            new GradientStopCollection(
+                new[]
+                {
+                    new GradientStop(Colors.LightSkyBlue, 0),
+                    new GradientStop(Colors.LightSkyBlue, 1.0),
+                }));
 
         public ImageGalleryAreaViewModel()
         {
@@ -67,7 +73,7 @@ namespace DashDock.ViewModels
 
         public double RefreshMaxSeconds { get; } = 3600;
 
-        public SolidColorBrush ProgressBarBrush
+        public GradientBrush ProgressBarBrush
         {
             get => progressBarBrush;
             set => SetProperty(ref progressBarBrush, value);
@@ -131,9 +137,30 @@ namespace DashDock.ViewModels
                 ImagePath = localPath;
 
                 var dominantColor = await ImageColorAnalyzer.CalculateDominantColorFromFileAsync(localPath);
-                var brush = new SolidColorBrush(dominantColor);
-                brush.Freeze();
-                ProgressBarBrush = brush;
+
+                // 左右端用の色を作成
+                var sideColor = Color.FromArgb(
+                    (byte)(dominantColor.A * 0.8),
+                    (byte)(dominantColor.R * 0.8),
+                    (byte)(dominantColor.G * 0.8),
+                    (byte)(dominantColor.B * 0.8));
+
+                // 水平方向（左端 0.0 → 中心 0.5 → 右端 1.0）のグラデーションブラシを作成
+                var gradientBrush = new LinearGradientBrush
+                {
+                    StartPoint = new (0, 0.5),
+                    EndPoint = new (1, 0.5),
+                    GradientStops = new GradientStopCollection
+                    {
+                        new GradientStop(sideColor, 0.0),
+                        new GradientStop(dominantColor, 0.5),
+                        new GradientStop(sideColor, 1.0),
+                    },
+                };
+
+                // UIスレッド外でも安全に扱え、パフォーマンスを向上させるためにFreeze
+                gradientBrush.Freeze();
+                ProgressBarBrush = gradientBrush;
 
                 attachment.AlreadyDisplay = true;
             }

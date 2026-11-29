@@ -13,6 +13,50 @@
     d:DesignWidth="300"
     mc:Ignorable="d">
 
+    <UserControl.Resources>
+        <!-- 中心から左右に広がる発光 ProgressBar スタイル -->
+        <Style x:Key="CenterExpandingProgressBarStyle" TargetType="{x:Type ProgressBar}">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Background" Value="#1E232A" />
+            <Setter Property="BorderBrush" Value="#33FFFFFF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ProgressBar}">
+                        <Grid>
+                            <!-- 外枠（角丸 ＆ グロー効果） -->
+                            <Border
+                                x:Name="OuterBorder"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                                <Border.Effect>
+                                    <DropShadowEffect
+                                        BlurRadius="12"
+                                        Opacity="0.4"
+                                        ShadowDepth="0"
+                                        Color="#00D2FF" />
+                                </Border.Effect>
+
+                                <!-- ProgressBar のゲージ部分の本体 -->
+                                <Border ClipToBounds="True" CornerRadius="4">
+                                    <Grid x:Name="PART_Track">
+                                        <Border
+                                            x:Name="PART_Indicator"
+                                            HorizontalAlignment="Center"
+                                            Background="{TemplateBinding Foreground}"
+                                            CornerRadius="4" />
+                                    </Grid>
+                                </Border>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+
     <b:Interaction.Triggers>
         <b:EventTrigger EventName="Loaded">
             <b:InvokeCommandAction Command="{Binding InitializeAsyncCommand}" />
@@ -35,6 +79,7 @@
                 Height="10"
                 Margin="15,0"
                 Background="#1d1f23">
+
                 <ProgressBar
                     Height="3"
                     Background="Transparent"
@@ -42,7 +87,7 @@
                     Foreground="{Binding ProgressBarBrush}"
                     Maximum="{Binding RefreshMaxSeconds}"
                     Minimum="0"
-                    Style="{x:Null}"
+                    Style="{StaticResource CenterExpandingProgressBarStyle}"
                     Value="{Binding RefreshProgress}">
                     <b:Interaction.Behaviors>
                         <behaviors:SmoothProgressBehavior AnimationDuration="0:0:0.2" TargetValue="{Binding RefreshProgress}" />
