@@ -126,7 +126,8 @@
                     Command="{Binding ImageGalleryAreaViewModel.ManualFetchCommand}"
                     DockPanel.Dock="Bottom"
                     Foreground="{StaticResource LightFgBrush}"
-                    Style="{StaticResource MaterialDesignIconButton}">
+                    Style="{StaticResource MaterialDesignIconButton}"
+                    ToolTip="Next Image">
 
                     <materialDesign:PackIcon
                         Width="25"
