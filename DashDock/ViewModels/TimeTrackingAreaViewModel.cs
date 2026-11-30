@@ -50,6 +50,8 @@ namespace DashDock.ViewModels
             UpdateHeader(CurrentEntry);
         }
 
+        public string Id { get; set; } = "TimeTrackingArea";
+
         public string Header { get => header; set => SetProperty(ref header, value); }
 
         public bool Visible { get => visible; set => SetProperty(ref visible, value); }

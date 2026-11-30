@@ -45,6 +45,8 @@ namespace DashDock.ViewModels
             UpdateRemainingTime();
         }
 
+        public string Id { get; set; } = "ImageGalleryArea";
+
         public string Header { get; set; } = "Image Gallery";
 
         public bool Visible { get => visible; set => SetProperty(ref visible, value); }

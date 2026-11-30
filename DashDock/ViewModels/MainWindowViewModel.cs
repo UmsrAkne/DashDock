@@ -1,4 +1,6 @@
-﻿namespace DashDock.ViewModels
+﻿using DashDock.Utils;
+
+namespace DashDock.ViewModels
 {
     // ReSharper disable once ClassNeverInstantiated.Global
     public class MainWindowViewModel : BindableBase
@@ -22,9 +24,12 @@
             };
         }
 
-        public MainWindowViewModel(IEnumerable<IToolAreaViewModel> toolAreaViewModels)
+        public MainWindowViewModel(IEnumerable<IToolAreaViewModel> toolAreaViewModels, AppSettings appSettings)
         {
             Console.WriteLine("Execute: MainWindowViewModel(toolAreaViewModels)");
+
+            AppSettings = appSettings;
+
             var toolAreaViewModelsList = toolAreaViewModels.ToList();
             foreach (var toolAreaViewModel in toolAreaViewModelsList)
             {
@@ -47,6 +52,15 @@
             if (imageGalleryVm != null)
             {
                 ImageGalleryAreaViewModel = (ImageGalleryAreaViewModel)imageGalleryVm;
+            }
+
+            foreach (var appSettingsToolAreaVisibility in appSettings.ToolAreaVisibilities)
+            {
+                var t = ToolAreaViewModels.FirstOrDefault(v => v.Id == appSettingsToolAreaVisibility.Key);
+                if (t != null)
+                {
+                    t.Visible = appSettingsToolAreaVisibility.Value;
+                }
             }
         }
 
@@ -74,5 +88,13 @@
         {
             IsSettingsOpen = !IsSettingsOpen;
         });
+
+        public DelegateCommand SaveVisibilityCommand => new (() =>
+        {
+            AppSettings.ToolAreaVisibilities = ToolAreaViewModels.ToDictionary(x => x.Id, x => x.Visible);
+            AppSettings.Save();
+        });
+
+        private AppSettings AppSettings { get; set; }
     }
 }
