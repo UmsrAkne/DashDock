@@ -6,11 +6,40 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:viewModels="clr-namespace:DashDock.ViewModels"
     xmlns:wpf="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+    x:Name="Root"
     MinHeight="320"
     d:DataContext="{d:DesignInstance viewModels:NoteAreaViewModel}"
     d:DesignHeight="300"
     d:DesignWidth="300"
     mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <!-- 拡大アニメーション -->
+        <Storyboard x:Key="ExpandStoryboard">
+            <DoubleAnimation
+                Storyboard.TargetName="Root"
+                Storyboard.TargetProperty="MinHeight"
+                To="500"
+                Duration="0:0:0.25">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+
+        <!-- 縮小アニメーション -->
+        <Storyboard x:Key="CollapseStoryboard">
+            <DoubleAnimation
+                Storyboard.TargetName="Root"
+                Storyboard.TargetProperty="MinHeight"
+                To="320"
+                Duration="0:0:0.25">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+    </UserControl.Resources>
 
     <Border
         Background="#1d1f23"
@@ -28,7 +57,11 @@
                 Grid.Row="0"
                 Height="10"
                 Background="#1d1f23" />
-            <wpf:WebView2 Grid.Row="1" Source="{Binding Url}" />
+            <wpf:WebView2
+                Grid.Row="1"
+                GotFocus="OnWebViewGotFocus"
+                LostFocus="OnWebViewLostFocus"
+                Source="{Binding Url}" />
         </Grid>
     </Border>
 </UserControl>
