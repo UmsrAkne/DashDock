@@ -20,6 +20,8 @@ namespace DashDock.ViewModels
             Url = settings.NotePageUrl;
         }
 
+        public string Id { get; set; } = "NoteArea";
+
         public string Header { get; set; } = "Note Area";
 
         public bool Visible { get => visible; set => SetProperty(ref visible, value); }

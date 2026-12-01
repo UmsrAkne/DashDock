@@ -27,6 +27,8 @@ namespace DashDock.Utils
 
         public WindowState WindowState { get; set; } = WindowState.Normal;
 
+        public Dictionary<string, bool> ToolAreaVisibilities { get; set; } = new ();
+
         [JsonIgnore]
         private static string ConfigPath =>
             Path.Combine(AppContext.BaseDirectory, "app_settings.json");

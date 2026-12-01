@@ -67,6 +67,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <ToggleButton
                                     Margin="0,5"
+                                    Command="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=ItemsControl}, Path=DataContext.SaveVisibilityCommand}"
                                     IsChecked="{Binding Visible}"
                                     Style="{StaticResource IconToggleButtonStyle}">
                                     <ToggleButton.Content>

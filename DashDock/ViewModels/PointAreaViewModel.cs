@@ -26,6 +26,8 @@ namespace DashDock.ViewModels
             this.pointService = pointService;
         }
 
+        public string Id { get; set; } = "PointArea";
+
         public string Header { get; set; } = "Daily Points";
 
         public bool Visible { get => visible; set => SetProperty(ref visible, value); }
