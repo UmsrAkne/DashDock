@@ -1,12 +1,11 @@
 ﻿using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 
 namespace DashDock.Views.Controls
 {
-    public partial class CrossFadeImage : UserControl
+    public partial class CrossFadeImage
     {
         public readonly static DependencyProperty SourceProperty =
             DependencyProperty.Register(

@@ -19,6 +19,7 @@ namespace DashDock.Services.Memos
         /// </summary>
         /// <param name="attachment">生成するファイルの情報</param>
         /// <param name="bytes">生成するファイルのバイト配列</param>
+        /// <returns>非同期を表す Task</returns>
         public virtual async Task SaveLocalImageAsync(AttachmentDto attachment, byte[] bytes)
         {
             // "name": "attachments/gBNRmgZAfJsL7mu75PJrmC",

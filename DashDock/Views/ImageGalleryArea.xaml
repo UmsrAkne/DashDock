@@ -83,7 +83,6 @@
                 <ProgressBar
                     Height="3"
                     Background="Transparent"
-                    BorderThickness="0"
                     Foreground="{Binding ProgressBarBrush}"
                     Maximum="{Binding RefreshMaxSeconds}"
                     Minimum="0"
