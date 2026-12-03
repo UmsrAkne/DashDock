@@ -8,9 +8,8 @@ namespace DashDock.Services
 {
     public class TimeTrackingService : ITimeTrackingService
     {
-        private const string BaseApiEndPoint = "/api/elite-tasks";
         private const string ApiEndPoint = "/api/elite-tasks/active-task";
-        private const string StartTaskEndPoint = $"{BaseApiEndPoint}/start";
+        private const string ShiftTaskEndPoint = $"/shift-task";
         private readonly static HttpClient HttpClient = new();
         private readonly string serverIpv4Address;
         private readonly int port;
@@ -27,24 +26,23 @@ namespace DashDock.Services
         {
             try
             {
-                var url = $"http://{serverIpv4Address}:{port}{StartTaskEndPoint}";
-
-                var request = new TaskStartRequest
+                var url = $"http://{serverIpv4Address}:{port}{ShiftTaskEndPoint}";
+                var request = new TaskStartRequest()
                 {
-                    // Key は自動採番
                     Description = timeEntry.Description,
+                    Minutes = (int)timeEntry.StartOffset.TotalMinutes,
                 };
 
-                // サーバー側の @router.put("/start") に合わせて PUT リクエストを送信
-                var response = await HttpClient.PutAsJsonAsync(url, request);
+                // サーバー側の @app.post("/shift-task") に合わせて POST リクエストを送信
+                var response = await HttpClient.PostAsJsonAsync(url, request);
                 response.EnsureSuccessStatusCode();
 
                 var responseBody = await response.Content.ReadAsStringAsync();
-                Console.WriteLine($"Task started successfully: {responseBody}");
+                Console.WriteLine($"Task shifted and started successfully: {responseBody}");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error starting task: {ex.Message}");
+                Console.WriteLine($"Error shifting task: {ex.Message}");
                 throw;
             }
         }
@@ -88,6 +86,9 @@ namespace DashDock.Services
 
             [JsonPropertyName("ds")]
             public string Description { get; set; } = string.Empty;
+
+            [JsonPropertyName("minutes")]
+            public int Minutes { get; set; }
         }
     }
 }
