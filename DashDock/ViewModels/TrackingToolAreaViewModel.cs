@@ -1,4 +1,6 @@
 ﻿using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.Input;
+using DashDock.Models;
 using DashDock.Services;
 using MaterialDesignThemes.Wpf;
 
@@ -10,6 +12,7 @@ namespace DashDock.ViewModels
         private readonly ITimeTrackingService service;
         private bool visible;
         private string? selectedTaskName;
+        private AsyncRelayCommand? startTrackingCommand;
 
         public TrackingToolAreaViewModel()
         {
@@ -46,6 +49,30 @@ namespace DashDock.ViewModels
         {
             get => selectedTaskName;
             set => SetProperty(ref selectedTaskName, value);
+        }
+
+        public AsyncRelayCommand StartTrackingAsyncCommand =>
+            startTrackingCommand ??= new AsyncRelayCommand(async () =>
+            {
+                if (string.IsNullOrEmpty(SelectedTaskName))
+                {
+                    return;
+                }
+
+                var entry = new TimeEntry
+                {
+                    StartTime = DateTime.Now,
+                    EndTime = default,
+                    Description = SelectedTaskName,
+                    StartOffset = TimeSpan.Zero,
+                };
+
+                await StartTrackingAsync(entry);
+            });
+
+        private async Task StartTrackingAsync(TimeEntry timeEntry)
+        {
+            await service.PostTimeEntryAsync(timeEntry);
         }
     }
 }

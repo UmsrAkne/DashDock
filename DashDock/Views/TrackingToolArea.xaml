@@ -27,7 +27,8 @@
                 Width="200"
                 Height="35"
                 Padding="15,8"
-                VerticalAlignment="Center">
+                VerticalAlignment="Center"
+                Command="{Binding StartTrackingAsyncCommand}">
                 <TextBlock
                     DockPanel.Dock="Left"
                     FontSize="16"
