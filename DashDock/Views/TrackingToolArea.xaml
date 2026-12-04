@@ -1,0 +1,41 @@
+﻿<UserControl
+    x:Class="DashDock.Views.TrackingToolArea"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="300"
+    d:DesignWidth="300"
+    mc:Ignorable="d">
+
+    <Border
+        Padding="10"
+        Background="{StaticResource MediumBgBrush}"
+        CornerRadius="10">
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- 1. ヘッダー & ステータスバッジ -->
+            <DockPanel Grid.Row="0" LastChildFill="False">
+
+                <Button Padding="15,8">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        DockPanel.Dock="Left"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="WhiteSmoke"
+                        Text="Start Tracking"
+                        TextTrimming="CharacterEllipsis" />
+                </Button>
+
+            </DockPanel>
+
+        </Grid>
+    </Border>
+</UserControl>
