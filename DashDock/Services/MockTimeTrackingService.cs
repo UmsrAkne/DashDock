@@ -23,5 +23,15 @@ namespace DashDock.Services
 
             return Task.FromResult(te);
         }
+
+        public List<string> GetFrequentTaskNames()
+        {
+            return
+            [
+                "Test Task1",
+                "Test Task2",
+                "Task3",
+            ];
+        }
     }
 }

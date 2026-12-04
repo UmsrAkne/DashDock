@@ -30,6 +30,7 @@ namespace DashDock.ViewModels
         /// <summary>
         ///     手動で Fetch を実行し、インターバルの進捗をリセットします。
         /// </summary>
+        /// <returns>非同期を表すTask</returns>
         public async Task ExecuteManualFetchAsync()
         {
             if (disposed || cts.IsCancellationRequested)

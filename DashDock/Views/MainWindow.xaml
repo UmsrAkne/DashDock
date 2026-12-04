@@ -36,6 +36,10 @@
             <views:ImageGalleryArea />
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type viewModels:TrackingToolAreaViewModel}">
+            <views:TrackingToolArea />
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type viewModels:SettingAreaViewModel}">
             <views:SettingArea />
         </DataTemplate>

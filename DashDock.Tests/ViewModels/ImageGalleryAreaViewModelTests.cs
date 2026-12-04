@@ -30,7 +30,7 @@ namespace DashDock.Tests.ViewModels
         {
             var vm = new ImageGalleryAreaViewModel(memosApiClientMock.Object, localImageCacheServiceMock.Object);
             var propertyChangedRaised = false;
-            vm.PropertyChanged += (sender, args) =>
+            vm.PropertyChanged += (_, args) =>
             {
                 if (args.PropertyName == nameof(ImageGalleryAreaViewModel.ImagePath))
                 {

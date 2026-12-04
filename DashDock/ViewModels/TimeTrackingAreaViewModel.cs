@@ -24,6 +24,7 @@ namespace DashDock.ViewModels
         private bool disposed;
         private string header = string.Empty;
         private bool visible = true;
+        private AsyncRelayCommand? postTimeEntryAsyncCommand;
 
         public TimeTrackingAreaViewModel()
         {
@@ -78,6 +79,12 @@ namespace DashDock.ViewModels
                 await StartPeriodicTaskAsync();
             });
 
+        public AsyncRelayCommand PostTimeEntryAsyncCommand =>
+            postTimeEntryAsyncCommand ??= new AsyncRelayCommand(async () =>
+            {
+                await PostTimeEntry();
+            });
+
         public TimeSpan RemainingTimeToRefresh
         {
             get => remainingTimeToRefresh;
@@ -128,6 +135,18 @@ namespace DashDock.ViewModels
             }
 
             base.Dispose(disposing);
+        }
+
+        private async Task PostTimeEntry()
+        {
+            var entry = new TimeEntry
+            {
+                StartTime = DateTime.Now,
+                EndTime = default,
+                Description = "#Programming (test)",
+            };
+
+            await service.PostTimeEntryAsync(entry);
         }
 
         private void OnTick(object? sender, EventArgs e)

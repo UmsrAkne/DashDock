@@ -1,5 +1,6 @@
 ﻿using System.Net.Http;
 using System.Net.Http.Json;
+using System.Text.Json.Serialization;
 using DashDock.Models;
 using DashDock.Utils;
 
@@ -8,9 +9,11 @@ namespace DashDock.Services
     public class TimeTrackingService : ITimeTrackingService
     {
         private const string ApiEndPoint = "/api/elite-tasks/active-task";
+        private const string ShiftTaskEndPoint = $"/shift-task";
         private readonly static HttpClient HttpClient = new();
         private readonly string serverIpv4Address;
         private readonly int port;
+        private readonly List<string> frequentTaskNames;
 
         public TimeTrackingService(AppSettings settings)
         {
@@ -18,11 +21,32 @@ namespace DashDock.Services
             Console.WriteLine($"Settings hash:{settings.GetHashCode()}");
             serverIpv4Address = settings.TimeTrackingServerIpv4;
             port = settings.TimeTrackingApiPort;
+            frequentTaskNames = settings.FrequentTaskNames;
         }
 
-        public Task PostTimeEntryAsync(TimeEntry timeEntry)
+        public async Task PostTimeEntryAsync(TimeEntry timeEntry)
         {
-            return Task.CompletedTask;
+            try
+            {
+                var url = $"http://{serverIpv4Address}:{port}{ShiftTaskEndPoint}";
+                var request = new TaskStartRequest()
+                {
+                    Description = timeEntry.Description,
+                    Minutes = (int)timeEntry.StartOffset.TotalMinutes,
+                };
+
+                // サーバー側の @app.post("/shift-task") に合わせて POST リクエストを送信
+                var response = await HttpClient.PostAsJsonAsync(url, request);
+                response.EnsureSuccessStatusCode();
+
+                var responseBody = await response.Content.ReadAsStringAsync();
+                Console.WriteLine($"Task shifted and started successfully: {responseBody}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error shifting task: {ex.Message}");
+                throw;
+            }
         }
 
         public async Task<TimeEntry> GetCurrentTimeEntryAsync()
@@ -54,6 +78,24 @@ namespace DashDock.Services
                 Console.WriteLine($"Error fetching active task: {ex.Message}");
                 return new TimeEntry();
             }
+        }
+
+        public List<string> GetFrequentTaskNames()
+        {
+            return frequentTaskNames;
+        }
+
+        private class TaskStartRequest
+        {
+            [JsonPropertyName("key")]
+            [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+            public string? Key { get; set; }
+
+            [JsonPropertyName("ds")]
+            public string Description { get; set; } = string.Empty;
+
+            [JsonPropertyName("minutes")]
+            public int Minutes { get; set; }
         }
     }
 }
