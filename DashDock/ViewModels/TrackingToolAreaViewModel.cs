@@ -1,4 +1,5 @@
-﻿using DashDock.Services;
+﻿using System.Collections.ObjectModel;
+using DashDock.Services;
 using MaterialDesignThemes.Wpf;
 
 namespace DashDock.ViewModels
@@ -8,6 +9,7 @@ namespace DashDock.ViewModels
     {
         private readonly ITimeTrackingService service;
         private bool visible;
+        private string? selectedTaskName;
 
         public TrackingToolAreaViewModel()
         {
@@ -24,7 +26,11 @@ namespace DashDock.ViewModels
             this.service = service;
             this.service = service;
             Console.WriteLine($"injected service: {service}");
+            FrequentTaskNames = new ObservableCollection<string>(service.GetFrequentTaskNames());
+            SelectedTaskName = FrequentTaskNames.FirstOrDefault();
         }
+
+        public ObservableCollection<string> FrequentTaskNames { get; set; } = new ();
 
         public string Id { get; set; } = "TrackingToolArea";
 
@@ -35,5 +41,11 @@ namespace DashDock.ViewModels
         public PackIconKind IconKind { get; set; } = PackIconKind.Stopwatch;
 
         public bool CanExpand { get; set; }
+
+        public string? SelectedTaskName
+        {
+            get => selectedTaskName;
+            set => SetProperty(ref selectedTaskName, value);
+        }
     }
 }

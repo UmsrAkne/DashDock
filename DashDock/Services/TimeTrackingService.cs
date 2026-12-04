@@ -13,6 +13,7 @@ namespace DashDock.Services
         private readonly static HttpClient HttpClient = new();
         private readonly string serverIpv4Address;
         private readonly int port;
+        private readonly List<string> frequentTaskNames;
 
         public TimeTrackingService(AppSettings settings)
         {
@@ -20,6 +21,7 @@ namespace DashDock.Services
             Console.WriteLine($"Settings hash:{settings.GetHashCode()}");
             serverIpv4Address = settings.TimeTrackingServerIpv4;
             port = settings.TimeTrackingApiPort;
+            frequentTaskNames = settings.FrequentTaskNames;
         }
 
         public async Task PostTimeEntryAsync(TimeEntry timeEntry)
@@ -76,6 +78,11 @@ namespace DashDock.Services
                 Console.WriteLine($"Error fetching active task: {ex.Message}");
                 return new TimeEntry();
             }
+        }
+
+        public List<string> GetFrequentTaskNames()
+        {
+            return frequentTaskNames;
         }
 
         private class TaskStartRequest

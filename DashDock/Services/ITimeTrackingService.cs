@@ -7,5 +7,7 @@ namespace DashDock.Services
         Task PostTimeEntryAsync(TimeEntry timeEntry);
 
         Task<TimeEntry> GetCurrentTimeEntryAsync();
+
+        List<string> GetFrequentTaskNames();
     }
 }

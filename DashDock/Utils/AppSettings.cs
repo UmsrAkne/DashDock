@@ -17,6 +17,11 @@ namespace DashDock.Utils
 
         public string NotePageUrl { get; set; } = "https://www.google.com";
 
+        public List<string> FrequentTaskNames { get; set; } = new ()
+        {
+            "#default task name",
+        };
+
         public double? WindowTop { get; set; }
 
         public double? WindowLeft { get; set; }
