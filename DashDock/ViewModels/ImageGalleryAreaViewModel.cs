@@ -100,6 +100,8 @@ namespace DashDock.ViewModels
 
             try
             {
+                nextFetchTime = DateTime.Now.AddSeconds(RefreshMaxSeconds);
+
                 // すべて表示済みなら履歴をリセット
                 if (DisplayHistory.All(x => x.Value.AlreadyDisplay))
                 {
@@ -109,9 +111,8 @@ namespace DashDock.ViewModels
                     }
                 }
 
-                nextFetchTime = DateTime.Now.AddSeconds(RefreshMaxSeconds);
+                // 1. APIから画像一覧を取得
                 var response = await memosApiClient.GetImageAttachmentsAsync(cancellationToken: token);
-
                 foreach (var responseAttachment in response.Attachments)
                 {
                     DisplayHistory.TryAdd(responseAttachment.Name, responseAttachment);
@@ -129,6 +130,7 @@ namespace DashDock.ViewModels
                 var index = Random.Shared.Next(list.Count);
                 var attachment = list[index];
 
+                // 2. 画像のダウンロードとローカル保存
                 if (!localImageCacheService.ExistsLocalImage(attachment))
                 {
                     var bytes = await memosApiClient.DownloadAttachmentBytesAsync(attachment, token);
@@ -136,34 +138,9 @@ namespace DashDock.ViewModels
                 }
 
                 var localPath = localImageCacheService.GetLocalImagePath(attachment);
-                ImagePath = localPath;
 
-                var dominantColor = await ImageColorAnalyzer.CalculateDominantColorFromFileAsync(localPath);
-
-                // 左右端用の色を作成
-                var sideColor = Color.FromArgb(
-                    (byte)(dominantColor.A * 0.8),
-                    (byte)(dominantColor.R * 0.8),
-                    (byte)(dominantColor.G * 0.8),
-                    (byte)(dominantColor.B * 0.8));
-
-                // 水平方向（左端 0.0 → 中心 0.5 → 右端 1.0）のグラデーションブラシを作成
-                var gradientBrush = new LinearGradientBrush
-                {
-                    StartPoint = new (0, 0.5),
-                    EndPoint = new (1, 0.5),
-                    GradientStops = new GradientStopCollection
-                    {
-                        new GradientStop(sideColor, 0.0),
-                        new GradientStop(dominantColor, 0.5),
-                        new GradientStop(sideColor, 1.0),
-                    },
-                };
-
-                // UIスレッド外でも安全に扱え、パフォーマンスを向上させるためにFreeze
-                gradientBrush.Freeze();
-                ProgressBarBrush = gradientBrush;
-
+                // 3. 画面に反映
+                await ApplyImageDisplayAsync(localPath);
                 attachment.AlreadyDisplay = true;
             }
             catch (OperationCanceledException)
@@ -172,8 +149,76 @@ namespace DashDock.ViewModels
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[ERROR] ImageGalleryAreaViewModel.FetchAsync failed: {ex.Message}");
+                Console.WriteLine($"[WARN] FetchAsync online fetch failed, falling back to local cache: {ex.Message}");
+
+                // 回線不調等で取得・ダウンロードに失敗した場合、ローカルキャッシュからフォールバック表示
+                await TryDisplayFromLocalCacheAsync();
             }
+        }
+
+        /// <summary>
+        /// ローカルストレージに保存されているキャッシュ画像からランダムに選択して表示します。
+        /// </summary>
+        private async Task TryDisplayFromLocalCacheAsync()
+        {
+            if (localImageCacheService == null)
+            {
+                return;
+            }
+
+            try
+            {
+                var cachedPaths = localImageCacheService.GetCachedImagePaths();
+                if (cachedPaths == null || cachedPaths.Count == 0)
+                {
+                    Console.WriteLine("[INFO] No cached images found in local storage.");
+                    return;
+                }
+
+                // キャッシュの中からランダムに選択（現在の画像とは異なる画像を選ぶなどの制御も可能）
+                var index = Random.Shared.Next(cachedPaths.Count);
+                var localPath = cachedPaths[index];
+
+                await ApplyImageDisplayAsync(localPath);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[ERROR] Failed to display from local cache: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 指定されたローカル画像パスから色解析を行い、Viewへ画像を反映します。
+        /// </summary>
+        private async Task ApplyImageDisplayAsync(string localPath)
+        {
+            ImagePath = localPath;
+
+            var dominantColor = await ImageColorAnalyzer.CalculateDominantColorFromFileAsync(localPath);
+
+            // 左右端用の色を作成
+            var sideColor = Color.FromArgb(
+                (byte)(dominantColor.A * 0.8),
+                (byte)(dominantColor.R * 0.8),
+                (byte)(dominantColor.G * 0.8),
+                (byte)(dominantColor.B * 0.8));
+
+            // 水平方向（左端 0.0 → 中心 0.5 → 右端 1.0）のグラデーションブラシを作成
+            var gradientBrush = new LinearGradientBrush
+            {
+                StartPoint = new (0, 0.5),
+                EndPoint = new (1, 0.5),
+                GradientStops = new GradientStopCollection
+                {
+                    new GradientStop(sideColor, 0.0),
+                    new GradientStop(dominantColor, 0.5),
+                    new GradientStop(sideColor, 1.0),
+                },
+            };
+
+            // UIスレッド外でも安全に扱え、パフォーマンスを向上させるためにFreeze
+            gradientBrush.Freeze();
+            ProgressBarBrush = gradientBrush;
         }
 
         private void OnTick(object? sender, EventArgs e)

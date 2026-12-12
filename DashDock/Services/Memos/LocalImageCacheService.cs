@@ -13,6 +13,8 @@ namespace DashDock.Services.Memos
             Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, cacheDirectoryName));
         }
 
+        private string CacheDirectoryPath => Path.Combine(AppContext.BaseDirectory, cacheDirectoryName);
+
         /// <summary>
         /// 入力された AttachmentDto からファイル名を生成してローカルにファイルとして byte 配列を保存します。
         /// 同時に attachment の情報をサイドカーファイルとして保存します。
@@ -53,6 +55,16 @@ namespace DashDock.Services.Memos
             }
 
             return path;
+        }
+
+        public virtual IReadOnlyList<string> GetCachedImagePaths()
+        {
+            if (!Directory.Exists(CacheDirectoryPath))
+            {
+                return Array.Empty<string>();
+            }
+
+            return Directory.GetFiles(CacheDirectoryPath, "*.png");
         }
 
         private string BuildFilePath(string fileName)
