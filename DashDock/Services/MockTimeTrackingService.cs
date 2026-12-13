@@ -4,6 +4,15 @@ namespace DashDock.Services
 {
     public class MockTimeTrackingService : ITimeTrackingService
     {
+        private readonly List<string> frequentTaskNames =
+        [
+            "Test Task1",
+            "Test Task2",
+            "Task3",
+        ];
+
+        public event EventHandler<string>? FrequentTaskNameAdded;
+
         public Task PostTimeEntryAsync(TimeEntry timeEntry)
         {
             return Task.CompletedTask;
@@ -26,12 +35,24 @@ namespace DashDock.Services
 
         public List<string> GetFrequentTaskNames()
         {
-            return
-            [
-                "Test Task1",
-                "Test Task2",
-                "Task3",
-            ];
+            return frequentTaskNames;
+        }
+
+        public void AddFrequentTaskName(string taskName)
+        {
+            if (string.IsNullOrWhiteSpace(taskName))
+            {
+                return;
+            }
+
+            var trimmed = taskName.Trim();
+            if (frequentTaskNames.Any(t => string.Equals(t, trimmed, StringComparison.OrdinalIgnoreCase)))
+            {
+                return;
+            }
+
+            frequentTaskNames.Add(trimmed);
+            FrequentTaskNameAdded?.Invoke(this, trimmed);
         }
     }
 }

@@ -7,13 +7,14 @@ using MaterialDesignThemes.Wpf;
 namespace DashDock.ViewModels
 {
     // ReSharper disable once ClassNeverInstantiated.Global
-    public class TrackingToolAreaViewModel : BindableBase, IToolAreaViewModel
+    public class TrackingToolAreaViewModel : BindableBase, IToolAreaViewModel, IDisposable
     {
         private readonly ITimeTrackingService service;
         private bool visible;
         private string? selectedTaskName;
         private AsyncRelayCommand? startTrackingCommand;
         private int offsetTimeMinutes;
+        private bool disposed;
 
         public TrackingToolAreaViewModel()
         {
@@ -21,6 +22,9 @@ namespace DashDock.ViewModels
             Console.WriteLine("[WARN] TrackingToolAreaViewModel() execution!");
             Console.WriteLine(" - 通常、デフォルトコンストラクタは実行されません。DI などで問題が起こっている可能性があります。");
             service = new MockTimeTrackingService();
+            FrequentTaskNames = new ObservableCollection<string>(service.GetFrequentTaskNames());
+            SelectedTaskName = FrequentTaskNames.FirstOrDefault();
+            service.FrequentTaskNameAdded += OnFrequentTaskNameAdded;
         }
 
         public TrackingToolAreaViewModel(ITimeTrackingService service)
@@ -28,10 +32,10 @@ namespace DashDock.ViewModels
             Console.WriteLine("TrackingToolAreaViewModel created");
 
             this.service = service;
-            this.service = service;
             Console.WriteLine($"injected service: {service}");
             FrequentTaskNames = new ObservableCollection<string>(service.GetFrequentTaskNames());
             SelectedTaskName = FrequentTaskNames.FirstOrDefault();
+            service.FrequentTaskNameAdded += OnFrequentTaskNameAdded;
         }
 
         public ObservableCollection<string> FrequentTaskNames { get; set; } = new ();
@@ -57,16 +61,19 @@ namespace DashDock.ViewModels
         public AsyncRelayCommand StartTrackingAsyncCommand =>
             startTrackingCommand ??= new AsyncRelayCommand(async () =>
             {
-                if (string.IsNullOrEmpty(SelectedTaskName))
+                if (string.IsNullOrWhiteSpace(SelectedTaskName))
                 {
                     return;
                 }
+
+                var taskName = SelectedTaskName.Trim();
+                service.AddFrequentTaskName(taskName);
 
                 var entry = new TimeEntry
                 {
                     StartTime = DateTime.Now,
                     EndTime = default,
-                    Description = SelectedTaskName,
+                    Description = taskName,
                     StartOffset = TimeSpan.FromMinutes(OffsetTimeMinutes),
                 };
 
@@ -74,6 +81,54 @@ namespace DashDock.ViewModels
 
                 OffsetTimeMinutes = 0;
             });
+
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (!disposed)
+            {
+                if (disposing)
+                {
+                    service.FrequentTaskNameAdded -= OnFrequentTaskNameAdded;
+                }
+
+                disposed = true;
+            }
+        }
+
+        private void OnFrequentTaskNameAdded(object? sender, string taskName)
+        {
+            if (string.IsNullOrWhiteSpace(taskName))
+            {
+                return;
+            }
+
+            var trimmed = taskName.Trim();
+            if (FrequentTaskNames.Any(t => string.Equals(t, trimmed, StringComparison.OrdinalIgnoreCase)))
+            {
+                return;
+            }
+
+            if (System.Windows.Application.Current?.Dispatcher is { } dispatcher && !dispatcher.CheckAccess())
+            {
+                dispatcher.Invoke(() =>
+                {
+                    if (!FrequentTaskNames.Any(t => string.Equals(t, trimmed, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        FrequentTaskNames.Add(trimmed);
+                    }
+                });
+            }
+            else
+            {
+                FrequentTaskNames.Add(trimmed);
+            }
+        }
 
         private async Task StartTrackingAsync(TimeEntry timeEntry)
         {

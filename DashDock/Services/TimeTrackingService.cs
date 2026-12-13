@@ -11,18 +11,22 @@ namespace DashDock.Services
         private const string ApiEndPoint = "/api/elite-tasks/active-task";
         private const string ShiftTaskEndPoint = $"/shift-task";
         private readonly static HttpClient HttpClient = new();
+        private readonly AppSettings settings;
         private readonly string serverIpv4Address;
         private readonly int port;
         private readonly List<string> frequentTaskNames;
 
         public TimeTrackingService(AppSettings settings)
         {
+            this.settings = settings;
             Console.WriteLine("TimeTrackingService created");
             Console.WriteLine($"Settings hash:{settings.GetHashCode()}");
             serverIpv4Address = settings.TimeTrackingServerIpv4;
             port = settings.TimeTrackingApiPort;
             frequentTaskNames = settings.FrequentTaskNames;
         }
+
+        public event EventHandler<string>? FrequentTaskNameAdded;
 
         public async Task PostTimeEntryAsync(TimeEntry timeEntry)
         {
@@ -83,6 +87,24 @@ namespace DashDock.Services
         public List<string> GetFrequentTaskNames()
         {
             return frequentTaskNames;
+        }
+
+        public void AddFrequentTaskName(string taskName)
+        {
+            if (string.IsNullOrWhiteSpace(taskName))
+            {
+                return;
+            }
+
+            var trimmed = taskName.Trim();
+            if (frequentTaskNames.Any(t => string.Equals(t, trimmed, StringComparison.OrdinalIgnoreCase)))
+            {
+                return;
+            }
+
+            frequentTaskNames.Add(trimmed);
+            settings.Save();
+            FrequentTaskNameAdded?.Invoke(this, trimmed);
         }
 
         private class TaskStartRequest

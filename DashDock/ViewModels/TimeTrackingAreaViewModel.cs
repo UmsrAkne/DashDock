@@ -112,6 +112,11 @@ namespace DashDock.ViewModels
                 nextFetchTime = DateTime.Now + Interval;
                 var entry = await service.GetCurrentTimeEntryAsync();
                 CurrentEntry = entry;
+
+                if (!string.IsNullOrWhiteSpace(entry?.Description))
+                {
+                    service.AddFrequentTaskName(entry.Description);
+                }
             }
             catch (Exception ex)
             {
