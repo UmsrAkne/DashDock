@@ -95,9 +95,9 @@ public partial class App
 
         containerRegistry.RegisterInstance(httpClient);
         #if DEBUG
-        containerRegistry.Register<ITimeTrackingService, MockTimeTrackingService>();
+        containerRegistry.RegisterSingleton<ITimeTrackingService, MockTimeTrackingService>();
         #else
-        containerRegistry.Register<ITimeTrackingService, TimeTrackingService>();
+        containerRegistry.RegisterSingleton<ITimeTrackingService, TimeTrackingService>();
         #endif
     }
 
