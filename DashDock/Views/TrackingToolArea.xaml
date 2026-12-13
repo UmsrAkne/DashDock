@@ -33,7 +33,7 @@
                 VerticalAlignment="Center"
                 Orientation="Horizontal">
                 <Button
-                    Width="200"
+                    Width="160"
                     Height="35"
                     Padding="15,8"
                     VerticalAlignment="Center"
