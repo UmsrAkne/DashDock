@@ -13,6 +13,7 @@ namespace DashDock.ViewModels
         private bool visible;
         private string? selectedTaskName;
         private AsyncRelayCommand? startTrackingCommand;
+        private int offsetTimeMinutes;
 
         public TrackingToolAreaViewModel()
         {
@@ -34,6 +35,8 @@ namespace DashDock.ViewModels
         }
 
         public ObservableCollection<string> FrequentTaskNames { get; set; } = new ();
+
+        public int OffsetTimeMinutes { get => offsetTimeMinutes; set => SetProperty(ref offsetTimeMinutes, value); }
 
         public string Id { get; set; } = "TrackingToolArea";
 
@@ -64,10 +67,12 @@ namespace DashDock.ViewModels
                     StartTime = DateTime.Now,
                     EndTime = default,
                     Description = SelectedTaskName,
-                    StartOffset = TimeSpan.Zero,
+                    StartOffset = TimeSpan.FromMinutes(OffsetTimeMinutes),
                 };
 
                 await StartTrackingAsync(entry);
+
+                OffsetTimeMinutes = 0;
             });
 
         private async Task StartTrackingAsync(TimeEntry timeEntry)
