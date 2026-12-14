@@ -53,6 +53,7 @@
                 Grid.Column="1"
                 Height="35"
                 Margin="10,0"
+                FontSize="16"
                 IsEditable="True"
                 ItemsSource="{Binding FrequentTaskNames}"
                 SelectedItem="{Binding SelectedTaskName}"

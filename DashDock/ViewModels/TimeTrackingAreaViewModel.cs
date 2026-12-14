@@ -172,7 +172,7 @@ namespace DashDock.ViewModels
 
         private void UpdateHeader(TimeEntry? entry)
         {
-            if (entry == null)
+            if (entry == null || entry.IsEmpty())
             {
                 ElapsedTimeSpan = TimeSpan.Zero;
                 Header = "No active timer";
