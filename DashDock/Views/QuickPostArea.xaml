@@ -34,23 +34,41 @@
                 HorizontalAlignment="Right"
                 Orientation="Horizontal">
 
-                <Button Margin="10,0" Command="{Binding PostMemoCommand}">
+                <Button
+                    Margin="10,0"
+                    Command="{Binding PostMemoCommand}"
+                    Content="投稿">
                     <Button.Style>
                         <Style BasedOn="{StaticResource {x:Type Button}}" TargetType="Button">
+
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding CanCancel}" Value="True">
-                                    <Setter Property="Content" Value="投稿中... キャンセル可能" />
-                                </DataTrigger>
-
-                                <DataTrigger Binding="{Binding CanCancel}" Value="False">
-                                    <Setter Property="Content" Value="投稿" />
+                                    <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </Button.Style>
                 </Button>
 
-                <Button Margin="10,0" Content="機能2" />
+                <!-- 投稿中のキャンセル可能時間だけ表示するボタン -->
+                <Button
+                    Margin="10,0"
+                    Command="{Binding CancelPostMemoCommand}"
+                    Content="キャンセル">
+                    <Button.Style>
+                        <Style BasedOn="{StaticResource {x:Type Button}}" TargetType="Button">
+
+                            <Setter Property="Visibility" Value="Collapsed" />
+
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CanCancel}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
             </StackPanel>
         </Grid>
 
