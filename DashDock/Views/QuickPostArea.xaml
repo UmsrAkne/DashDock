@@ -34,7 +34,11 @@
                 HorizontalAlignment="Right"
                 Orientation="Horizontal">
 
-                <Button Margin="10,0" Content="機能1" />
+                <Button
+                    Margin="10,0"
+                    Command="{Binding PostMemoCommand}"
+                    Content="Post" />
+
                 <Button Margin="10,0" Content="機能2" />
             </StackPanel>
         </Grid>
