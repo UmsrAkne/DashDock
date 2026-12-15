@@ -16,7 +16,7 @@ namespace DashDock.ViewModels
         private DelegateCommand? cancelPostMemoCommand;
         private bool visible;
         private bool canCancel;
-        private string text;
+        private string text = string.Empty;
 
         public QuickPostAreaViewModel(IMemosApiClient memosApiClient)
         {
@@ -26,6 +26,11 @@ namespace DashDock.ViewModels
         public AsyncDelegateCommand PostMemoCommand =>
             postMemoCommand ??= new AsyncDelegateCommand(async () =>
             {
+                if (string.IsNullOrWhiteSpace(Text))
+                {
+                    return;
+                }
+
                 using var cancellation = new CancellationTokenSource();
                 postMemoCancellation = cancellation;
 
