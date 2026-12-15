@@ -40,6 +40,10 @@
             <views:TrackingToolArea />
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type viewModels:QuickPostAreaViewModel}">
+            <views:QuickPostArea />
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type viewModels:SettingAreaViewModel}">
             <views:SettingArea />
         </DataTemplate>

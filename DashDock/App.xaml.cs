@@ -67,6 +67,7 @@ public partial class App
         containerRegistry.Register<IToolAreaViewModel, PointAreaViewModel>();
         containerRegistry.Register<IToolAreaViewModel, TimeTrackingAreaViewModel>();
         containerRegistry.Register<IToolAreaViewModel, TrackingToolAreaViewModel>();
+        containerRegistry.Register<IToolAreaViewModel, QuickPostAreaViewModel>();
         containerRegistry.Register<IToolAreaViewModel, NoteAreaViewModel>();
         containerRegistry.Register<IToolAreaViewModel, ImageGalleryAreaViewModel>();
 
