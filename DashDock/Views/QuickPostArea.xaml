@@ -26,7 +26,7 @@
                 AcceptsReturn="True"
                 AcceptsTab="True"
                 FontSize="16"
-                Text="test" />
+                Text="{Binding Text}" />
 
             <StackPanel
                 Grid.Row="1"
@@ -34,10 +34,21 @@
                 HorizontalAlignment="Right"
                 Orientation="Horizontal">
 
-                <Button
-                    Margin="10,0"
-                    Command="{Binding PostMemoCommand}"
-                    Content="Post" />
+                <Button Margin="10,0" Command="{Binding PostMemoCommand}">
+                    <Button.Style>
+                        <Style BasedOn="{StaticResource {x:Type Button}}" TargetType="Button">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CanCancel}" Value="True">
+                                    <Setter Property="Content" Value="投稿中... キャンセル可能" />
+                                </DataTrigger>
+
+                                <DataTrigger Binding="{Binding CanCancel}" Value="False">
+                                    <Setter Property="Content" Value="投稿" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
 
                 <Button Margin="10,0" Content="機能2" />
             </StackPanel>

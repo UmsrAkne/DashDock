@@ -8,8 +8,15 @@ namespace DashDock.ViewModels
     {
         private readonly IMemosApiClient memosApiClient;
 
+        // キャンセル可能な猶予時間
+        private readonly TimeSpan postMemoGracePeriod = TimeSpan.FromSeconds(5);
+
+        private CancellationTokenSource? postMemoCancellation;
         private AsyncDelegateCommand? postMemoCommand;
+        private DelegateCommand? cancelPostMemoCommand;
         private bool visible;
+        private bool canCancel;
+        private string text;
 
         public QuickPostAreaViewModel(IMemosApiClient memosApiClient)
         {
@@ -17,9 +24,38 @@ namespace DashDock.ViewModels
         }
 
         public AsyncDelegateCommand PostMemoCommand =>
-            postMemoCommand ??= new (async () =>
+            postMemoCommand ??= new AsyncDelegateCommand(async () =>
             {
-                await PostMemo();
+                using var cancellation = new CancellationTokenSource();
+                postMemoCancellation = cancellation;
+
+                try
+                {
+                    // この待機中にキャンセルできる
+                    CanCancel = true;
+                    await Task.Delay(postMemoGracePeriod, cancellation.Token);
+                    await PostMemo(cancellation.Token);
+                }
+                catch (OperationCanceledException)
+                    when (cancellation.IsCancellationRequested)
+                {
+                    // キャンセル時は投稿しない
+                }
+                finally
+                {
+                    if (ReferenceEquals(postMemoCancellation, cancellation))
+                    {
+                        postMemoCancellation = null;
+                    }
+
+                    CanCancel = false;
+                }
+            });
+
+        public DelegateCommand CancelPostMemoCommand =>
+            cancelPostMemoCommand ??= new (() =>
+            {
+                postMemoCancellation?.Cancel();
             });
 
         public string Id { get; set; } = "QuickPostArea";
@@ -32,10 +68,14 @@ namespace DashDock.ViewModels
 
         public bool CanExpand { get; set; } = true;
 
-        private async Task PostMemo()
+        public bool CanCancel { get => canCancel; set => SetProperty(ref canCancel, value); }
+
+        public string Text { get => text; set => SetProperty(ref text, value); }
+
+        private async Task PostMemo(CancellationToken cancellationToken)
         {
-            var content = "testContent";
-            await memosApiClient.CreateMemoAsync(content);
+            var content = Text;
+            await memosApiClient.CreateMemoAsync(content, cancellationToken: cancellationToken);
         }
     }
 }
