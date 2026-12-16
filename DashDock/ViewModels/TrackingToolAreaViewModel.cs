@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using System.Windows;
 using CommunityToolkit.Mvvm.Input;
 using DashDock.Models;
 using DashDock.Services;
@@ -7,14 +8,16 @@ using MaterialDesignThemes.Wpf;
 namespace DashDock.ViewModels
 {
     // ReSharper disable once ClassNeverInstantiated.Global
-    public class TrackingToolAreaViewModel : BindableBase, IToolAreaViewModel, IDisposable
+    public sealed class TrackingToolAreaViewModel : BindableBase, IToolAreaViewModel, IDisposable
     {
         private readonly ITimeTrackingService service;
-        private bool visible;
+        private bool disposed;
+        private CancellationTokenSource? errorCts;
+        private string errorMessage = string.Empty;
+        private int offsetTimeMinutes;
         private string? selectedTaskName;
         private AsyncRelayCommand? startTrackingCommand;
-        private int offsetTimeMinutes;
-        private bool disposed;
+        private bool visible;
 
         public TrackingToolAreaViewModel()
         {
@@ -42,21 +45,7 @@ namespace DashDock.ViewModels
 
         public int OffsetTimeMinutes { get => offsetTimeMinutes; set => SetProperty(ref offsetTimeMinutes, value); }
 
-        public string Id { get; set; } = "TrackingToolArea";
-
-        public string Header { get; set; } = "TrackingToolArea";
-
-        public bool Visible { get => visible; set => SetProperty(ref visible, value); }
-
-        public PackIconKind IconKind { get; set; } = PackIconKind.Stopwatch;
-
-        public bool CanExpand { get; set; }
-
-        public string? SelectedTaskName
-        {
-            get => selectedTaskName;
-            set => SetProperty(ref selectedTaskName, value);
-        }
+        public string? SelectedTaskName { get => selectedTaskName; set => SetProperty(ref selectedTaskName, value); }
 
         public AsyncRelayCommand StartTrackingAsyncCommand =>
             startTrackingCommand ??= new AsyncRelayCommand(async () =>
@@ -83,6 +72,7 @@ namespace DashDock.ViewModels
                 }
                 catch (Exception e)
                 {
+                    ShowTemporaryError("トラッキングの開始に失敗しました。");
                     Console.WriteLine(e);
                     Console.WriteLine("TrackingToolAreaViewModel: 投稿失敗");
                 }
@@ -92,19 +82,31 @@ namespace DashDock.ViewModels
                 }
             });
 
+        public string ErrorMessage { get => errorMessage; set => SetProperty(ref errorMessage, value); }
+
         public void Dispose()
         {
             Dispose(true);
-            GC.SuppressFinalize(this);
         }
 
-        protected virtual void Dispose(bool disposing)
+        public string Id { get; set; } = "TrackingToolArea";
+
+        public string Header { get; set; } = "TrackingToolArea";
+
+        public bool Visible { get => visible; set => SetProperty(ref visible, value); }
+
+        public PackIconKind IconKind { get; set; } = PackIconKind.Stopwatch;
+
+        public bool CanExpand { get; set; }
+
+        private void Dispose(bool disposing)
         {
             if (!disposed)
             {
                 if (disposing)
                 {
                     service.FrequentTaskNameAdded -= OnFrequentTaskNameAdded;
+                    errorCts?.Dispose();
                 }
 
                 disposed = true;
@@ -124,7 +126,7 @@ namespace DashDock.ViewModels
                 return;
             }
 
-            if (System.Windows.Application.Current?.Dispatcher is { } dispatcher && !dispatcher.CheckAccess())
+            if (Application.Current?.Dispatcher is { } dispatcher && !dispatcher.CheckAccess())
             {
                 dispatcher.Invoke(() =>
                 {
@@ -143,6 +145,33 @@ namespace DashDock.ViewModels
         private async Task StartTrackingAsync(TimeEntry timeEntry)
         {
             await service.PostTimeEntryAsync(timeEntry);
+        }
+
+        private void ShowTemporaryError(string message, int displayMilliseconds = 6000)
+        {
+            // 既存のタイマーがあればキャンセル
+            errorCts?.Cancel();
+            errorCts = new CancellationTokenSource();
+            var token = errorCts.Token;
+
+            ErrorMessage = message;
+
+            // 指定時間後にメッセージをクリア
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await Task.Delay(displayMilliseconds, token);
+                    if (!token.IsCancellationRequested)
+                    {
+                        ErrorMessage = string.Empty;
+                    }
+                }
+                catch (TaskCanceledException)
+                {
+                    // 次のエラー表示によってキャンセルされた場合は無視
+                }
+            });
         }
     }
 }

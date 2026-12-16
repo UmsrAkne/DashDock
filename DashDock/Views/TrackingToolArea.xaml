@@ -9,7 +9,7 @@
     xmlns:viewModels="clr-namespace:DashDock.ViewModels"
     d:DataContext="{d:DesignInstance viewModels:TrackingToolAreaViewModel}"
     d:DesignHeight="300"
-    d:DesignWidth="300"
+    d:DesignWidth="600"
     mc:Ignorable="d">
 
     <Border
@@ -82,46 +82,58 @@
                 </ComboBox.ItemTemplate>
             </ComboBox>
 
-            <StackPanel
+            <DockPanel
                 Grid.Row="1"
                 Grid.Column="0"
-                Grid.ColumnSpan="2"
-                Margin="0,5"
-                VerticalAlignment="Center"
-                Orientation="Horizontal">
+                Grid.ColumnSpan="2">
+
+                <StackPanel
+                    Margin="0,5"
+                    VerticalAlignment="Center"
+                    DockPanel.Dock="Left"
+                    Orientation="Horizontal">
+                    <TextBlock
+                        Margin="5,0"
+                        Padding="0,0,0,1"
+                        VerticalAlignment="Bottom"
+                        FontSize="16"
+                        Text="Offset:" />
+
+                    <TextBox
+                        Width="50"
+                        Margin="5,0"
+                        Padding="0,2,0,1"
+                        FontSize="16"
+                        Text="{Binding OffsetTimeMinutes, UpdateSourceTrigger=PropertyChanged}"
+                        TextAlignment="Center">
+                        <TextBox.Style>
+                            <Style BasedOn="{StaticResource {x:Type TextBox}}" TargetType="TextBox">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding OffsetTimeMinutes}" Value="0">
+                                        <Setter Property="Foreground" Value="DimGray" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+
+                    <TextBlock
+                        Margin="5,0"
+                        Padding="0,0,0,1"
+                        VerticalAlignment="Bottom"
+                        FontSize="16"
+                        Text="Min" />
+
+                </StackPanel>
+
                 <TextBlock
-                    Margin="5,0"
-                    Padding="0,0,0,1"
+                    Margin="2"
+                    HorizontalAlignment="Right"
                     VerticalAlignment="Bottom"
-                    FontSize="16"
-                    Text="Offset:" />
-
-                <TextBox
-                    Width="50"
-                    Margin="5,0"
-                    Padding="0,2,0,1"
-                    FontSize="16"
-                    Text="{Binding OffsetTimeMinutes, UpdateSourceTrigger=PropertyChanged}"
-                    TextAlignment="Center">
-                    <TextBox.Style>
-                        <Style BasedOn="{StaticResource {x:Type TextBox}}" TargetType="TextBox">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding OffsetTimeMinutes}" Value="0">
-                                    <Setter Property="Foreground" Value="DimGray" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBox.Style>
-                </TextBox>
-
-                <TextBlock
-                    Margin="5,0"
-                    Padding="0,0,0,1"
-                    VerticalAlignment="Bottom"
-                    FontSize="16"
-                    Text="Min" />
-
-            </StackPanel>
+                    FontSize="14"
+                    Foreground="#D32F2F"
+                    Text="{Binding ErrorMessage}" />
+            </DockPanel>
 
         </Grid>
     </Border>
