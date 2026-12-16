@@ -25,5 +25,17 @@ namespace DashDock.Services.Memos
         Task<byte[]> DownloadAttachmentBytesAsync(
             AttachmentDto attachment,
             CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// メモを新規作成（投稿）します。
+        /// </summary>
+        /// <param name="content">メモの本文</param>
+        /// <param name="visibility">公開範囲 (デフォルト: "PRIVATE")</param>
+        /// <param name="cancellationToken">キャンセレーショントークン</param>
+        /// <returns>作成されたメモのレスポンス文字列</returns>
+        Task<string> CreateMemoAsync(
+            string content,
+            string visibility = "PRIVATE",
+            CancellationToken cancellationToken = default);
     }
 }

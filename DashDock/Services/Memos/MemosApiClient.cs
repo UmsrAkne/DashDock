@@ -1,4 +1,5 @@
 ﻿using System.Net.Http;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using DashDock.Models.Memos;
@@ -18,6 +19,33 @@ namespace DashDock.Services.Memos
                 PropertyNameCaseInsensitive = true,
                 NumberHandling = JsonNumberHandling.AllowReadingFromString,
             };
+        }
+
+        /// <summary>
+        /// メモを新規作成（投稿）します。
+        /// </summary>
+        public async Task<string> CreateMemoAsync(
+            string content,
+            string visibility = "PRIVATE",
+            CancellationToken cancellationToken = default)
+        {
+            var requestBody = new CreateMemoRequest
+            {
+                Content = content,
+                Visibility = visibility,
+            };
+
+            var json = JsonSerializer.Serialize(requestBody, jsonOptions);
+            using var requestContent = new StringContent(json, Encoding.UTF8, "application/json");
+
+            using var response = await httpClient.PostAsync("api/v1/memos", requestContent, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorDetail = await response.Content.ReadAsStringAsync(cancellationToken);
+                throw new HttpRequestException($"メモの作成に失敗しました: {response.StatusCode}\n{errorDetail}");
+            }
+
+            return await response.Content.ReadAsStringAsync(cancellationToken);
         }
 
         /// <summary>

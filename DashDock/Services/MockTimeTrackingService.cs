@@ -9,12 +9,18 @@ namespace DashDock.Services
             "Test Task1",
             "Test Task2",
             "Task3",
+            "Fail",
         ];
 
         public event EventHandler<string>? FrequentTaskNameAdded;
 
         public Task PostTimeEntryAsync(TimeEntry timeEntry)
         {
+            if (timeEntry.Description.Contains("Fail"))
+            {
+                throw new Exception("Failed to post time entry");
+            }
+
             return Task.CompletedTask;
         }
 
