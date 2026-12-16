@@ -77,9 +77,19 @@ namespace DashDock.ViewModels
                     StartOffset = TimeSpan.FromMinutes(OffsetTimeMinutes),
                 };
 
-                await StartTrackingAsync(entry);
-
-                OffsetTimeMinutes = 0;
+                try
+                {
+                    await StartTrackingAsync(entry);
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine(e);
+                    Console.WriteLine("TrackingToolAreaViewModel: 投稿失敗");
+                }
+                finally
+                {
+                    OffsetTimeMinutes = 0;
+                }
             });
 
         public void Dispose()
