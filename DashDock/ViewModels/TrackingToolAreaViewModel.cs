@@ -13,7 +13,6 @@ namespace DashDock.ViewModels
         private readonly ITimeTrackingService service;
         private bool disposed;
         private CancellationTokenSource? errorCts;
-        private string errorMessage = string.Empty;
         private bool hasError;
         private string notificationMessage = string.Empty;
         private DelegateCommand? acknowledgeNotificationCommand;
@@ -85,8 +84,6 @@ namespace DashDock.ViewModels
                     OffsetTimeMinutes = 0;
                 }
             });
-
-        public string ErrorMessage { get => errorMessage; set => SetProperty(ref errorMessage, value); }
 
         public void Dispose()
         {
@@ -171,32 +168,12 @@ namespace DashDock.ViewModels
             await service.PostTimeEntryAsync(timeEntry);
         }
 
-        private void ShowTemporaryError(string message, int displayMilliseconds = 6000)
+        private void ShowTemporaryError(string message)
         {
             // 既存のタイマーがあればキャンセル
             errorCts?.Cancel();
             errorCts = new CancellationTokenSource();
-            var token = errorCts.Token;
-
-            ErrorMessage = message;
             NotificationMessage = message;
-
-            // 指定時間後にメッセージをクリア
-            _ = Task.Run(async () =>
-            {
-                try
-                {
-                    await Task.Delay(displayMilliseconds, token);
-                    if (!token.IsCancellationRequested)
-                    {
-                        ErrorMessage = string.Empty;
-                    }
-                }
-                catch (TaskCanceledException)
-                {
-                    // 次のエラー表示によってキャンセルされた場合は無視
-                }
-            });
         }
     }
 }

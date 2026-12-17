@@ -100,15 +100,6 @@
 
             </StackPanel>
 
-            <TextBlock
-                Grid.Row="1"
-                Grid.Column="0"
-                Margin="2"
-                VerticalAlignment="Bottom"
-                FontSize="14"
-                Foreground="#D32F2F"
-                Text="{Binding ErrorMessage}" />
-
             <Button
                 Grid.Row="1"
                 Grid.Column="1"
