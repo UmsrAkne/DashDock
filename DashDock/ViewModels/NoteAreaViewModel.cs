@@ -7,6 +7,9 @@ namespace DashDock.ViewModels
     {
         private string url = string.Empty;
         private bool visible = true;
+        private bool hasError;
+        private string notificationMessage = string.Empty;
+        private DelegateCommand? acknowledgeNotificationCommand;
 
         public NoteAreaViewModel()
         {
@@ -30,6 +33,26 @@ namespace DashDock.ViewModels
 
         public bool CanExpand { get; set; } = true;
 
+        public bool HasError { get => hasError; private set => SetProperty(ref hasError, value); }
+
+        public string NotificationMessage
+        {
+            get => notificationMessage;
+            set => SetProperty(ref notificationMessage, value);
+        }
+
+        public DelegateCommand AcknowledgeNotificationCommand =>
+            acknowledgeNotificationCommand ??= new DelegateCommand(() =>
+            {
+                HasError = false;
+            });
+
         public string Url { get => url; set => SetProperty(ref url, value); }
+
+        public void SetError(string message)
+        {
+            NotificationMessage = message;
+            HasError = true;
+        }
     }
 }

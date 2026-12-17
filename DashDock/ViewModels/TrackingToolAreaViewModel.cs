@@ -14,6 +14,9 @@ namespace DashDock.ViewModels
         private bool disposed;
         private CancellationTokenSource? errorCts;
         private string errorMessage = string.Empty;
+        private bool hasError;
+        private string notificationMessage = string.Empty;
+        private DelegateCommand? acknowledgeNotificationCommand;
         private int offsetTimeMinutes;
         private string? selectedTaskName;
         private AsyncRelayCommand? startTrackingCommand;
@@ -73,6 +76,7 @@ namespace DashDock.ViewModels
                 catch (Exception e)
                 {
                     ShowTemporaryError("トラッキングの開始に失敗しました。");
+                    SetError("トラッキングの開始に失敗しました。");
                     Console.WriteLine(e);
                     Console.WriteLine("TrackingToolAreaViewModel: 投稿失敗");
                 }
@@ -98,6 +102,26 @@ namespace DashDock.ViewModels
         public PackIconKind IconKind { get; set; } = PackIconKind.Stopwatch;
 
         public bool CanExpand { get; set; }
+
+        public bool HasError { get => hasError; private set => SetProperty(ref hasError, value); }
+
+        public string NotificationMessage
+        {
+            get => notificationMessage;
+            set => SetProperty(ref notificationMessage, value);
+        }
+
+        public DelegateCommand AcknowledgeNotificationCommand =>
+            acknowledgeNotificationCommand ??= new DelegateCommand(() =>
+            {
+                HasError = false;
+            });
+
+        public void SetError(string message)
+        {
+            NotificationMessage = message;
+            HasError = true;
+        }
 
         private void Dispose(bool disposing)
         {
@@ -155,6 +179,7 @@ namespace DashDock.ViewModels
             var token = errorCts.Token;
 
             ErrorMessage = message;
+            NotificationMessage = message;
 
             // 指定時間後にメッセージをクリア
             _ = Task.Run(async () =>

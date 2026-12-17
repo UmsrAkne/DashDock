@@ -9,6 +9,29 @@ namespace DashDock.ViewModels
         private CancellationTokenSource? timerResetCts;
         private AsyncRelayCommand? manualFetchCommand;
         private bool disposed;
+        private bool hasError;
+        private string notificationMessage = string.Empty;
+        private DelegateCommand? acknowledgeNotificationCommand;
+
+        public bool HasError { get => hasError; private set => SetProperty(ref hasError, value); }
+
+        public string NotificationMessage
+        {
+            get => notificationMessage;
+            set => SetProperty(ref notificationMessage, value);
+        }
+
+        public DelegateCommand AcknowledgeNotificationCommand =>
+            acknowledgeNotificationCommand ??= new DelegateCommand(() =>
+            {
+                HasError = false;
+            });
+
+        public void SetError(string message)
+        {
+            NotificationMessage = message;
+            HasError = true;
+        }
 
         /// <summary>
         ///     ユーザー操作から手動実行するためのコマンド

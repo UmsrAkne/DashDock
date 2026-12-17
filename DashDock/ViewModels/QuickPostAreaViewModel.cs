@@ -16,6 +16,9 @@ namespace DashDock.ViewModels
         private DelegateCommand? cancelPostMemoCommand;
         private bool visible;
         private bool canCancel;
+        private bool hasError;
+        private string notificationMessage = string.Empty;
+        private DelegateCommand? acknowledgeNotificationCommand;
         private string text = string.Empty;
 
         public QuickPostAreaViewModel(IMemosApiClient memosApiClient)
@@ -73,9 +76,29 @@ namespace DashDock.ViewModels
 
         public bool CanExpand { get; set; } = true;
 
+        public bool HasError { get => hasError; private set => SetProperty(ref hasError, value); }
+
+        public string NotificationMessage
+        {
+            get => notificationMessage;
+            set => SetProperty(ref notificationMessage, value);
+        }
+
+        public DelegateCommand AcknowledgeNotificationCommand =>
+            acknowledgeNotificationCommand ??= new DelegateCommand(() =>
+            {
+                HasError = false;
+            });
+
         public bool CanCancel { get => canCancel; set => SetProperty(ref canCancel, value); }
 
         public string Text { get => text; set => SetProperty(ref text, value); }
+
+        public void SetError(string message)
+        {
+            NotificationMessage = message;
+            HasError = true;
+        }
 
         private async Task PostMemo(CancellationToken cancellationToken)
         {
