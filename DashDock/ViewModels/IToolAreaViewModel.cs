@@ -14,5 +14,13 @@ namespace DashDock.ViewModels
         public PackIconKind IconKind { get; set; }
 
         public bool CanExpand { get; set; }
+
+        public bool HasError { get; }
+
+        public string NotificationMessage { get; set; }
+
+        public DelegateCommand AcknowledgeNotificationCommand { get; }
+
+        public void SetError(string message);
     }
 }

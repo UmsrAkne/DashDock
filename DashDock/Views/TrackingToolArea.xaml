@@ -8,7 +8,7 @@
     xmlns:system="clr-namespace:System;assembly=System.Runtime"
     xmlns:viewModels="clr-namespace:DashDock.ViewModels"
     d:DataContext="{d:DesignInstance viewModels:TrackingToolAreaViewModel}"
-    d:DesignHeight="300"
+    d:DesignHeight="200"
     d:DesignWidth="600"
     mc:Ignorable="d">
 
@@ -28,42 +28,13 @@
                 <RowDefinition />
             </Grid.RowDefinitions>
 
-            <StackPanel
-                Grid.Row="0"
-                Grid.Column="0"
-                VerticalAlignment="Center"
-                Orientation="Horizontal">
-                <Button
-                    Width="160"
-                    Padding="10,6"
-                    VerticalAlignment="Center"
-                    BorderBrush="DimGray"
-                    BorderThickness="1"
-                    Command="{Binding StartTrackingAsyncCommand}"
-                    Style="{StaticResource UpdateButtonStyle}">
-                    <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon
-                            Width="22"
-                            Height="22"
-                            VerticalAlignment="Center"
-                            Kind="PlayCircleOutline" />
-                        <TextBlock
-                            Margin="10,0"
-                            DockPanel.Dock="Left"
-                            FontSize="16"
-                            FontWeight="SemiBold"
-                            Foreground="WhiteSmoke"
-                            Text="Start Tracking"
-                            TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                </Button>
-
-            </StackPanel>
             <ComboBox
                 Grid.Row="0"
-                Grid.Column="1"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
                 Height="35"
-                Margin="10,0"
+                Margin="10,0,10,10"
+                BorderBrush="Gray"
                 FontSize="16"
                 IsEditable="True"
                 ItemsSource="{Binding FrequentTaskNames}"
@@ -80,60 +51,82 @@
                         </StackPanel>
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
+
             </ComboBox>
 
-            <DockPanel
+            <StackPanel
                 Grid.Row="1"
                 Grid.Column="0"
-                Grid.ColumnSpan="2">
-
-                <StackPanel
-                    Margin="0,5"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Left"
-                    Orientation="Horizontal">
-                    <TextBlock
-                        Margin="5,0"
-                        Padding="0,0,0,1"
-                        VerticalAlignment="Bottom"
-                        FontSize="16"
-                        Text="Offset:" />
-
-                    <TextBox
-                        Width="50"
-                        Margin="5,0"
-                        Padding="0,2,0,1"
-                        FontSize="16"
-                        Text="{Binding OffsetTimeMinutes, UpdateSourceTrigger=PropertyChanged}"
-                        TextAlignment="Center">
-                        <TextBox.Style>
-                            <Style BasedOn="{StaticResource {x:Type TextBox}}" TargetType="TextBox">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding OffsetTimeMinutes}" Value="0">
-                                        <Setter Property="Foreground" Value="DimGray" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBox.Style>
-                    </TextBox>
-
-                    <TextBlock
-                        Margin="5,0"
-                        Padding="0,0,0,1"
-                        VerticalAlignment="Bottom"
-                        FontSize="16"
-                        Text="Min" />
-
-                </StackPanel>
+                Margin="10,5"
+                VerticalAlignment="Center"
+                DockPanel.Dock="Left"
+                Orientation="Horizontal">
 
                 <TextBlock
-                    Margin="2"
-                    HorizontalAlignment="Right"
+                    Margin="5,0"
+                    Padding="0,0,0,1"
                     VerticalAlignment="Bottom"
-                    FontSize="14"
-                    Foreground="#D32F2F"
-                    Text="{Binding ErrorMessage}" />
-            </DockPanel>
+                    FontSize="16"
+                    FontWeight="SemiBold"
+                    Text="Offset" />
+
+                <TextBox
+                    Width="50"
+                    Margin="5,0"
+                    Padding="0,2,0,1"
+                    materialDesign:HintAssist.Hint="plus or minus value"
+                    FontSize="16"
+                    FontWeight="SemiBold"
+                    Text="{Binding OffsetTimeMinutes, UpdateSourceTrigger=PropertyChanged}"
+                    TextAlignment="Center">
+                    <TextBox.Style>
+                        <Style BasedOn="{StaticResource {x:Type TextBox}}" TargetType="TextBox">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding OffsetTimeMinutes}" Value="0">
+                                    <Setter Property="Foreground" Value="DimGray" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+
+                <TextBlock
+                    Margin="5,0"
+                    Padding="0,0,0,1"
+                    VerticalAlignment="Bottom"
+                    FontSize="16"
+                    FontWeight="SemiBold"
+                    Text="Min" />
+
+            </StackPanel>
+
+            <Button
+                Grid.Row="1"
+                Grid.Column="1"
+                Margin="10,0"
+                Padding="10,6"
+                VerticalAlignment="Center"
+                BorderBrush="DimGray"
+                BorderThickness="1"
+                Command="{Binding StartTrackingAsyncCommand}"
+                Style="{StaticResource UpdateButtonStyle}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon
+                        Width="22"
+                        Height="22"
+                        VerticalAlignment="Center"
+                        Kind="PlayCircleOutline" />
+                    <TextBlock
+                        Margin="10,0"
+                        DockPanel.Dock="Left"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="WhiteSmoke"
+                        Text="Start Tracking"
+                        TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Button>
+
 
         </Grid>
     </Border>

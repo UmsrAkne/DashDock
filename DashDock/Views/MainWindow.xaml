@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:DashDock.Views.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
     xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -78,11 +79,43 @@
                                     Command="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=ItemsControl}, Path=DataContext.SaveVisibilityCommand}"
                                     IsChecked="{Binding Visible}"
                                     Style="{StaticResource IconToggleButtonStyle}">
+                                    <i:Interaction.Triggers>
+                                        <i:EventTrigger EventName="ToolTipOpening">
+                                            <i:InvokeCommandAction Command="{Binding AcknowledgeNotificationCommand}" />
+                                        </i:EventTrigger>
+                                    </i:Interaction.Triggers>
+                                    <ToggleButton.ToolTip>
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon
+                                                Width="16"
+                                                Height="16"
+                                                Margin="0,0,6,0"
+                                                VerticalAlignment="Center"
+                                                Kind="{Binding IconKind}" />
+                                            <TextBlock VerticalAlignment="Center" Text="{Binding NotificationMessage}" />
+                                        </StackPanel>
+                                    </ToggleButton.ToolTip>
                                     <ToggleButton.Content>
-                                        <materialDesign:PackIcon
-                                            Width="25"
-                                            Height="25"
-                                            Kind="{Binding IconKind}" />
+                                        <materialDesign:Badged>
+                                            <materialDesign:Badged.Style>
+
+                                                <Style BasedOn="{StaticResource {x:Type materialDesign:Badged}}" TargetType="materialDesign:Badged">
+                                                    <Setter Property="Badge" Value="{x:Null}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasError}" Value="True">
+                                                            <Setter Property="Badge" Value="!" />
+                                                            <Setter Property="BadgeBackground" Value="{DynamicResource MaterialDesignValidationErrorBrush}" />
+                                                            <Setter Property="BadgeForeground" Value="White" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </materialDesign:Badged.Style>
+
+                                            <materialDesign:PackIcon
+                                                Width="25"
+                                                Height="25"
+                                                Kind="{Binding IconKind}" />
+                                        </materialDesign:Badged>
                                     </ToggleButton.Content>
                                 </ToggleButton>
                             </StackPanel>
