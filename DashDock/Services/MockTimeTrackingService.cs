@@ -21,6 +21,8 @@ namespace DashDock.Services
                 throw new Exception("Failed to post time entry");
             }
 
+            Console.WriteLine($"PostTimeEntryAsync called: {timeEntry.Description}");
+
             return Task.CompletedTask;
         }
 

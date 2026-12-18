@@ -20,7 +20,7 @@ namespace DashDock.ViewModels
         private string? selectedTaskName;
         private AsyncRelayCommand? startTrackingCommand;
         private bool visible;
-        private bool isStartButtonEnabled;
+        private bool isBusy;
 
         public TrackingToolAreaViewModel()
         {
@@ -53,8 +53,10 @@ namespace DashDock.ViewModels
             get => selectedTaskName;
             set
             {
-                SetProperty(ref selectedTaskName, value);
-                IsStartButtonEnabled = !string.IsNullOrWhiteSpace(value);
+                if (SetProperty(ref selectedTaskName, value))
+                {
+                    RaisePropertyChanged(nameof(IsStartButtonEnabled));
+                }
             }
         }
 
@@ -77,9 +79,11 @@ namespace DashDock.ViewModels
                     StartOffset = TimeSpan.FromMinutes(OffsetTimeMinutes),
                 };
 
+                IsBusy = true;
                 try
                 {
                     await StartTrackingAsync(entry);
+                    await Task.Delay(3000);
                 }
                 catch (Exception e)
                 {
@@ -91,6 +95,7 @@ namespace DashDock.ViewModels
                 finally
                 {
                     OffsetTimeMinutes = 0;
+                    IsBusy = false;
                 }
             });
 
@@ -117,10 +122,19 @@ namespace DashDock.ViewModels
             set => SetProperty(ref notificationMessage, value);
         }
 
-        public bool IsStartButtonEnabled
+        public bool IsStartButtonEnabled => !string.IsNullOrWhiteSpace(SelectedTaskName) && !IsBusy;
+
+        private bool IsBusy
         {
-            get => isStartButtonEnabled;
-            set => SetProperty(ref isStartButtonEnabled, value);
+            get => isBusy;
+            set
+            {
+                if (SetProperty(ref isBusy, value))
+                {
+                    // 処理中フラグが変わったらボタン有効状態の変更を通知
+                    RaisePropertyChanged(nameof(IsStartButtonEnabled));
+                }
+            }
         }
 
         public DelegateCommand AcknowledgeNotificationCommand =>
