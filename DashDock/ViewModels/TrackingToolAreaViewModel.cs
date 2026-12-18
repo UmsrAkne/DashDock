@@ -20,6 +20,7 @@ namespace DashDock.ViewModels
         private string? selectedTaskName;
         private AsyncRelayCommand? startTrackingCommand;
         private bool visible;
+        private bool isStartButtonEnabled;
 
         public TrackingToolAreaViewModel()
         {
@@ -47,7 +48,15 @@ namespace DashDock.ViewModels
 
         public int OffsetTimeMinutes { get => offsetTimeMinutes; set => SetProperty(ref offsetTimeMinutes, value); }
 
-        public string? SelectedTaskName { get => selectedTaskName; set => SetProperty(ref selectedTaskName, value); }
+        public string? SelectedTaskName
+        {
+            get => selectedTaskName;
+            set
+            {
+                SetProperty(ref selectedTaskName, value);
+                IsStartButtonEnabled = !string.IsNullOrWhiteSpace(value);
+            }
+        }
 
         public AsyncRelayCommand StartTrackingAsyncCommand =>
             startTrackingCommand ??= new AsyncRelayCommand(async () =>
@@ -106,6 +115,12 @@ namespace DashDock.ViewModels
         {
             get => notificationMessage;
             set => SetProperty(ref notificationMessage, value);
+        }
+
+        public bool IsStartButtonEnabled
+        {
+            get => isStartButtonEnabled;
+            set => SetProperty(ref isStartButtonEnabled, value);
         }
 
         public DelegateCommand AcknowledgeNotificationCommand =>
