@@ -205,5 +205,35 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
+        <!-- デバッグモードを明示するためのオーバーレイ -->
+        <Grid
+            Grid.Column="0"
+            Grid.ColumnSpan="2"
+            IsHitTestVisible="False"
+            Visibility="{Binding IsDebugBuild, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+            <!-- 画面外周の色付きボーダー（薄い赤色など） -->
+            <Border
+                Background="DarkRed"
+                BorderBrush="DarkRed"
+                BorderThickness="3"
+                Opacity="0.15" />
+
+            <!-- 画面右上の DEBUG ラベル（斜めリボン風またはバッジ風） -->
+            <Border
+                Margin="0,0,16,0"
+                Padding="12,4"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Background="#CCFF0000"
+                CornerRadius="0,0,4,4">
+                <TextBlock
+                    FontSize="11"
+                    FontWeight="Bold"
+                    Foreground="White"
+                    Text="DEBUG BUILD" />
+            </Border>
+        </Grid>
+
     </Grid>
 </mah:MetroWindow>
