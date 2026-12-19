@@ -45,7 +45,7 @@ namespace DashDock.Tests.ViewModels
             var changedProperties = new List<string>();
             if (vm is System.ComponentModel.INotifyPropertyChanged notify)
             {
-                notify.PropertyChanged += (sender, args) =>
+                notify.PropertyChanged += (_, args) =>
                 {
                     if (args.PropertyName != null)
                     {

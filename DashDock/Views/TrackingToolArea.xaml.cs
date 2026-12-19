@@ -1,8 +1,6 @@
-﻿using System.Windows.Controls;
-
-namespace DashDock.Views
+﻿namespace DashDock.Views
 {
-    public partial class TrackingToolArea : UserControl
+    public partial class TrackingToolArea
     {
         public TrackingToolArea()
         {

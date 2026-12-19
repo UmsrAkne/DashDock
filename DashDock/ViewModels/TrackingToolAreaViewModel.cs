@@ -11,16 +11,16 @@ namespace DashDock.ViewModels
     public sealed class TrackingToolAreaViewModel : BindableBase, IToolAreaViewModel, IDisposable
     {
         private readonly ITimeTrackingService service;
+        private DelegateCommand? acknowledgeNotificationCommand;
         private bool disposed;
         private CancellationTokenSource? errorCts;
         private bool hasError;
+        private bool isBusy;
         private string notificationMessage = string.Empty;
-        private DelegateCommand? acknowledgeNotificationCommand;
         private int offsetTimeMinutes;
         private string? selectedTaskName;
         private AsyncRelayCommand? startTrackingCommand;
         private bool visible;
-        private bool isBusy;
 
         public TrackingToolAreaViewModel()
         {
@@ -99,10 +99,7 @@ namespace DashDock.ViewModels
                 }
             });
 
-        public void Dispose()
-        {
-            Dispose(true);
-        }
+        public bool IsStartButtonEnabled => !string.IsNullOrWhiteSpace(SelectedTaskName) && !IsBusy;
 
         public string Id { get; set; } = "TrackingToolArea";
 
@@ -122,7 +119,11 @@ namespace DashDock.ViewModels
             set => SetProperty(ref notificationMessage, value);
         }
 
-        public bool IsStartButtonEnabled => !string.IsNullOrWhiteSpace(SelectedTaskName) && !IsBusy;
+        public DelegateCommand AcknowledgeNotificationCommand =>
+            acknowledgeNotificationCommand ??= new DelegateCommand(() =>
+            {
+                HasError = false;
+            });
 
         private bool IsBusy
         {
@@ -137,11 +138,10 @@ namespace DashDock.ViewModels
             }
         }
 
-        public DelegateCommand AcknowledgeNotificationCommand =>
-            acknowledgeNotificationCommand ??= new DelegateCommand(() =>
-            {
-                HasError = false;
-            });
+        public void Dispose()
+        {
+            Dispose(true);
+        }
 
         public void SetError(string message)
         {

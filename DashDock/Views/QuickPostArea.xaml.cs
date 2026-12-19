@@ -1,8 +1,6 @@
-﻿using System.Windows.Controls;
-
-namespace DashDock.Views
+﻿namespace DashDock.Views
 {
-    public partial class QuickPostArea : UserControl
+    public partial class QuickPostArea
     {
         public QuickPostArea()
         {

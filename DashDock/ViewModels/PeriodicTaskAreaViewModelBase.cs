@@ -27,12 +27,6 @@ namespace DashDock.ViewModels
                 HasError = false;
             });
 
-        public void SetError(string message)
-        {
-            NotificationMessage = message;
-            HasError = true;
-        }
-
         /// <summary>
         ///     ユーザー操作から手動実行するためのコマンド
         /// </summary>
@@ -66,6 +60,12 @@ namespace DashDock.ViewModels
 
             // 即時実行
             await ExecuteFetchInternalAsync(cts.Token);
+        }
+
+        public void SetError(string message)
+        {
+            NotificationMessage = message;
+            HasError = true;
         }
 
         protected async Task StartPeriodicTaskAsync()
