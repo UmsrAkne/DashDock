@@ -8,6 +8,7 @@ namespace DashDock.ViewModels
         private string title = "Dash Dock";
         private bool isSettingsOpen;
         private IToolAreaViewModel? windowTitleSource;
+        private bool isDebugBuild;
 
         // Xaml プレビューで使用されるコンストラクタ。ユーザーが明示的に呼び出すことはない。
         public MainWindowViewModel()
@@ -62,6 +63,10 @@ namespace DashDock.ViewModels
                     t.Visible = appSettingsToolAreaVisibility.Value;
                 }
             }
+
+            #if DEBUG
+            IsDebugBuild = true;
+            #endif
         }
 
         public string Title { get => title; set => SetProperty(ref title, value); }
@@ -94,6 +99,8 @@ namespace DashDock.ViewModels
             AppSettings.ToolAreaVisibilities = ToolAreaViewModels.ToDictionary(x => x.Id, x => x.Visible);
             AppSettings.Save();
         });
+
+        public bool IsDebugBuild { get => isDebugBuild; set => SetProperty(ref isDebugBuild, value); }
 
         private AppSettings AppSettings { get; set; }
     }

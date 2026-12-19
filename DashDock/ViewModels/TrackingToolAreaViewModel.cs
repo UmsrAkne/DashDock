@@ -11,11 +11,12 @@ namespace DashDock.ViewModels
     public sealed class TrackingToolAreaViewModel : BindableBase, IToolAreaViewModel, IDisposable
     {
         private readonly ITimeTrackingService service;
+        private DelegateCommand? acknowledgeNotificationCommand;
         private bool disposed;
         private CancellationTokenSource? errorCts;
         private bool hasError;
+        private bool isBusy;
         private string notificationMessage = string.Empty;
-        private DelegateCommand? acknowledgeNotificationCommand;
         private int offsetTimeMinutes;
         private string? selectedTaskName;
         private AsyncRelayCommand? startTrackingCommand;
@@ -47,7 +48,17 @@ namespace DashDock.ViewModels
 
         public int OffsetTimeMinutes { get => offsetTimeMinutes; set => SetProperty(ref offsetTimeMinutes, value); }
 
-        public string? SelectedTaskName { get => selectedTaskName; set => SetProperty(ref selectedTaskName, value); }
+        public string? SelectedTaskName
+        {
+            get => selectedTaskName;
+            set
+            {
+                if (SetProperty(ref selectedTaskName, value))
+                {
+                    RaisePropertyChanged(nameof(IsStartButtonEnabled));
+                }
+            }
+        }
 
         public AsyncRelayCommand StartTrackingAsyncCommand =>
             startTrackingCommand ??= new AsyncRelayCommand(async () =>
@@ -68,9 +79,11 @@ namespace DashDock.ViewModels
                     StartOffset = TimeSpan.FromMinutes(OffsetTimeMinutes),
                 };
 
+                IsBusy = true;
                 try
                 {
                     await StartTrackingAsync(entry);
+                    await Task.Delay(3000);
                 }
                 catch (Exception e)
                 {
@@ -82,13 +95,11 @@ namespace DashDock.ViewModels
                 finally
                 {
                     OffsetTimeMinutes = 0;
+                    IsBusy = false;
                 }
             });
 
-        public void Dispose()
-        {
-            Dispose(true);
-        }
+        public bool IsStartButtonEnabled => !string.IsNullOrWhiteSpace(SelectedTaskName) && !IsBusy;
 
         public string Id { get; set; } = "TrackingToolArea";
 
@@ -113,6 +124,24 @@ namespace DashDock.ViewModels
             {
                 HasError = false;
             });
+
+        private bool IsBusy
+        {
+            get => isBusy;
+            set
+            {
+                if (SetProperty(ref isBusy, value))
+                {
+                    // 処理中フラグが変わったらボタン有効状態の変更を通知
+                    RaisePropertyChanged(nameof(IsStartButtonEnabled));
+                }
+            }
+        }
+
+        public void Dispose()
+        {
+            Dispose(true);
+        }
 
         public void SetError(string message)
         {

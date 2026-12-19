@@ -109,6 +109,7 @@
                 BorderBrush="DimGray"
                 BorderThickness="1"
                 Command="{Binding StartTrackingAsyncCommand}"
+                IsEnabled="{Binding IsStartButtonEnabled}"
                 Style="{StaticResource UpdateButtonStyle}">
                 <StackPanel Orientation="Horizontal">
                     <materialDesign:PackIcon
