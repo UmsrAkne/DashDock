@@ -21,6 +21,7 @@ namespace DashDock.ViewModels
         private string? selectedTaskName;
         private AsyncRelayCommand? startTrackingCommand;
         private bool visible;
+        private DelegateCommand<int?>? adjustOffsetCommand;
 
         public TrackingToolAreaViewModel()
         {
@@ -123,6 +124,17 @@ namespace DashDock.ViewModels
             acknowledgeNotificationCommand ??= new DelegateCommand(() =>
             {
                 HasError = false;
+            });
+
+        public DelegateCommand<int?> AdjustOffsetCommand =>
+            adjustOffsetCommand ??= new ((val) =>
+            {
+                if (val == null)
+                {
+                    return;
+                }
+
+                OffsetTimeMinutes += val.Value;
             });
 
         private bool IsBusy

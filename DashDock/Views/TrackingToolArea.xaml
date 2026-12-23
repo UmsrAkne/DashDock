@@ -88,6 +88,19 @@
                             </Style.Triggers>
                         </Style>
                     </TextBox.Style>
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Up" Command="{Binding AdjustOffsetCommand}">
+                            <KeyBinding.CommandParameter>
+                                <system:Int32>1</system:Int32>
+                            </KeyBinding.CommandParameter>
+                        </KeyBinding>
+
+                        <KeyBinding Key="Down" Command="{Binding AdjustOffsetCommand}">
+                            <KeyBinding.CommandParameter>
+                                <system:Int32>-1</system:Int32>
+                            </KeyBinding.CommandParameter>
+                        </KeyBinding>
+                    </TextBox.InputBindings>
                 </TextBox>
 
                 <TextBlock
