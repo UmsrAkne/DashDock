@@ -10,10 +10,10 @@ namespace DashDock.ViewModels
     public class GrassAreaViewModel : PeriodicTaskAreaViewModelBase, IToolAreaViewModel
     {
         private readonly IGitHubContributionService gitHubContributionService;
-
+        private readonly string githubUserName;
         private ObservableCollection<ContributionDay> currentMonthDays = new ();
-        private string githubUserName;
         private AsyncRelayCommand? initializeAsyncCommand;
+        private bool visible;
 
         public GrassAreaViewModel(IGitHubContributionService gitHubContributionService, AppSettings settings)
         {
@@ -33,19 +33,19 @@ namespace DashDock.ViewModels
             private set => SetProperty(ref currentMonthDays, value);
         }
 
-        protected override TimeSpan Interval { get; } = TimeSpan.FromMinutes(70);
-
         public string Id { get; set; } = "GrassArea";
 
         public string Header { get; set; } = "GrassArea";
 
-        public bool Visible { get; set; }
+        public bool Visible { get => visible; set => SetProperty(ref visible, value); }
 
         public PackIconKind IconKind { get; set; } = PackIconKind.Grass;
 
-        public bool CanExpand { get; set; }
+        public bool CanExpand { get; set; } = true;
 
         public bool HasError { get; }
+
+        protected override TimeSpan Interval { get; } = TimeSpan.FromMinutes(70);
 
         /// <summary>
         ///     取得したカレンダーから当月の1日〜末日までのデータを生成します。
