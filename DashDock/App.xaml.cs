@@ -74,6 +74,7 @@ public partial class App
 
         containerRegistry.Register<IMemosApiClient, MemosApiClient>();
         containerRegistry.Register<IPointService, PointService>();
+        containerRegistry.Register<IGitHubContributionService, GitHubPublicContributionService>();
 
         var credentials = new Credentials
         {
