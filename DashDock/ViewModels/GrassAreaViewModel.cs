@@ -1,10 +1,21 @@
-﻿using MaterialDesignThemes.Wpf;
+﻿using CommunityToolkit.Mvvm.Input;
+using DashDock.Services;
+using DashDock.Utils;
+using MaterialDesignThemes.Wpf;
 
 namespace DashDock.ViewModels
 {
-    public class GrassAreaViewModel : BindableBase, IToolAreaViewModel
+    public class GrassAreaViewModel : PeriodicTaskAreaViewModelBase, IToolAreaViewModel
     {
-        private DelegateCommand? acknowledgeNotificationCommand;
+        private readonly IGitHubContributionService gitHubContributionService;
+        private AsyncRelayCommand? initializeAsyncCommand;
+        private string githubUserName;
+
+        public GrassAreaViewModel(IGitHubContributionService gitHubContributionService, AppSettings settings)
+        {
+            this.gitHubContributionService = gitHubContributionService;
+            githubUserName = settings.GithubUserName;
+        }
 
         public string Id { get; set; } = "GrassArea";
 
@@ -18,16 +29,20 @@ namespace DashDock.ViewModels
 
         public bool HasError { get; }
 
-        public string NotificationMessage { get; set; } = string.Empty;
-
-        public DelegateCommand AcknowledgeNotificationCommand =>
-            acknowledgeNotificationCommand ??= new DelegateCommand(() =>
+        public AsyncRelayCommand InitializeAsyncCommand =>
+            initializeAsyncCommand ??= new AsyncRelayCommand(async () =>
             {
+                await StartPeriodicTaskAsync();
             });
 
-        public void SetError(string message)
+        protected override TimeSpan Interval { get; } = TimeSpan.FromMinutes(70);
+
+        protected override async Task FetchAsync(CancellationToken token)
         {
-            throw new NotImplementedException();
+            var result =
+            await gitHubContributionService.GetPublicContributionsAsync(githubUserName, token);
+
+            Console.WriteLine(result);
         }
     }
 }
