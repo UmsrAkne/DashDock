@@ -64,6 +64,7 @@ public partial class App
         containerRegistry.RegisterInstance(settings);
 
         containerRegistry.Register<IToolAreaViewModel, SettingAreaViewModel>();
+        containerRegistry.Register<IToolAreaViewModel, GrassAreaViewModel>();
         containerRegistry.Register<IToolAreaViewModel, PointAreaViewModel>();
         containerRegistry.Register<IToolAreaViewModel, TimeTrackingAreaViewModel>();
         containerRegistry.Register<IToolAreaViewModel, TrackingToolAreaViewModel>();
@@ -73,6 +74,7 @@ public partial class App
 
         containerRegistry.Register<IMemosApiClient, MemosApiClient>();
         containerRegistry.Register<IPointService, PointService>();
+        containerRegistry.Register<IGitHubContributionService, GitHubPublicContributionService>();
 
         var credentials = new Credentials
         {

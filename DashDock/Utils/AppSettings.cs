@@ -17,6 +17,8 @@ namespace DashDock.Utils
 
         public string NotePageUrl { get; set; } = "https://www.google.com";
 
+        public string GithubUserName { get; set; } = string.Empty;
+
         public List<string> FrequentTaskNames { get; set; } = new ()
         {
             "#default task name",
