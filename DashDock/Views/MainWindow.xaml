@@ -21,6 +21,10 @@
     mc:Ignorable="d">
 
     <Window.Resources>
+        <DataTemplate DataType="{x:Type viewModels:GrassAreaViewModel}">
+            <views:GrassArea />
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type viewModels:PointAreaViewModel}">
             <views:PointArea />
         </DataTemplate>
