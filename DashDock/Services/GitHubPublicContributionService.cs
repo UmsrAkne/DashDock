@@ -35,7 +35,7 @@ namespace DashDock.Services
         {
             if (string.IsNullOrWhiteSpace(userName))
             {
-                throw new ArgumentException("ユーザー名が指定されていません。", nameof(userName));
+                return EmptyCalender();
             }
 
             var url = $"https://github.com/users/{userName}/contributions";
@@ -50,6 +50,46 @@ namespace DashDock.Services
 
             var html = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
             return ParseContributionsHtml(html);
+        }
+
+        private static ContributionCalendar EmptyCalender()
+        {
+            var today = DateTime.Today;
+            var startDate = new DateTime(today.Year, today.Month, 1);
+            var daysInMonth = DateTime.DaysInMonth(today.Year, today.Month);
+            var endDate = new DateTime(today.Year, today.Month, daysInMonth);
+
+            var calendar = new ContributionCalendar
+            {
+                TotalContributions = 0,
+                Weeks = new List<ContributionWeek>(),
+            };
+
+            var currentWeek = new ContributionWeek();
+            for (var date = startDate; date <= endDate; date = date.AddDays(1))
+            {
+                currentWeek.Days.Add(new ContributionDay
+                {
+                    Date = date,
+                    Count = 0,
+                    Level = 0,
+                });
+
+                // 7日ごとに1つの週として追加
+                if (currentWeek.Days.Count == 7)
+                {
+                    calendar.Weeks.Add(currentWeek);
+                    currentWeek = new ContributionWeek();
+                }
+            }
+
+            // 月末の端数（最後の週）があれば追加
+            if (currentWeek.Days.Count > 0)
+            {
+                calendar.Weeks.Add(currentWeek);
+            }
+
+            return calendar;
         }
 
         private static ContributionCalendar ParseContributionsHtml(string html)
