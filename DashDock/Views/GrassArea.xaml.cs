@@ -1,8 +1,6 @@
-﻿using System.Windows.Controls;
-
-namespace DashDock.Views
+﻿namespace DashDock.Views
 {
-    public partial class GrassArea : UserControl
+    public partial class GrassArea
     {
         public GrassArea()
         {

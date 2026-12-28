@@ -8,10 +8,6 @@ namespace DashDock.Tests.Services.Memos
     [TestFixture]
     public class MemosApiClientIntegrationTests
     {
-        // 検証用の一時的な接続情報（※コミット時は注意するか環境変数等から取得）
-        private string baseUrl = "https://your-memos-host.example.com";
-        private string personalAccessToken = "your_actual_access_token_here";
-
         private HttpClient httpClient;
         private MemosApiClient client;
 

@@ -33,7 +33,7 @@ namespace DashDock.Tests.ViewModels
             var vm = new TimeTrackingAreaViewModel(timeTrackingServiceMock.Object);
 
             // Act
-            var task = vm.InitializeAsyncCommand.ExecuteAsync(null);
+            _ = vm.InitializeAsyncCommand.ExecuteAsync(null);
             await Task.Delay(200);
 
             // Assert
@@ -62,7 +62,7 @@ namespace DashDock.Tests.ViewModels
             var vm = new TimeTrackingAreaViewModel(timeTrackingServiceMock.Object);
 
             // Act
-            var task = vm.InitializeAsyncCommand.ExecuteAsync(null);
+            _ = vm.InitializeAsyncCommand.ExecuteAsync(null);
             await Task.Delay(200);
 
             // Assert
@@ -84,7 +84,7 @@ namespace DashDock.Tests.ViewModels
             // Act & Assert
             Assert.DoesNotThrowAsync(async () =>
             {
-                var task = vm.InitializeAsyncCommand.ExecuteAsync(null);
+                _ = vm.InitializeAsyncCommand.ExecuteAsync(null);
                 await Task.Delay(200);
             });
 

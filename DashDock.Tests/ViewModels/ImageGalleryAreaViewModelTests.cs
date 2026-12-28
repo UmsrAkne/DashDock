@@ -85,7 +85,7 @@ namespace DashDock.Tests.ViewModels
 
             // Act
             // StartPeriodicTaskAsync を InitializeAsyncCommand 経由で実行（初回フェッチが行われる）
-            var task = vm.InitializeAsyncCommand.ExecuteAsync(null);
+            _ = vm.InitializeAsyncCommand.ExecuteAsync(null);
 
             // アサーション（タイマー待機に入る前に初回フェッチが完了するのを少し待つ）
             await Task.Delay(200);
@@ -130,7 +130,7 @@ namespace DashDock.Tests.ViewModels
             var vm = new ImageGalleryAreaViewModel(memosApiClientMock.Object, localImageCacheServiceMock.Object);
 
             // Act
-            var task = vm.InitializeAsyncCommand.ExecuteAsync(null);
+            _ = vm.InitializeAsyncCommand.ExecuteAsync(null);
             await Task.Delay(200);
 
             // Assert
@@ -158,7 +158,7 @@ namespace DashDock.Tests.ViewModels
             var vm = new ImageGalleryAreaViewModel(memosApiClientMock.Object, localImageCacheServiceMock.Object);
 
             // Act
-            var task = vm.InitializeAsyncCommand.ExecuteAsync(null);
+            _ = vm.InitializeAsyncCommand.ExecuteAsync(null);
             await Task.Delay(200);
 
             // Assert
@@ -181,7 +181,7 @@ namespace DashDock.Tests.ViewModels
             // Act & Assert (例外がスローされず正常終了すること)
             Assert.DoesNotThrowAsync(async () =>
             {
-                var task = vm.InitializeAsyncCommand.ExecuteAsync(null);
+                _ = vm.InitializeAsyncCommand.ExecuteAsync(null);
                 await Task.Delay(200);
             });
 
