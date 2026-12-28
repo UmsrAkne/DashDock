@@ -43,6 +43,7 @@ namespace DashDock.ViewModels
                     CanCancel = true;
                     await Task.Delay(postMemoGracePeriod, cancellation.Token);
                     await PostMemo(cancellation.Token);
+                    Text = string.Empty;
                 }
                 catch (OperationCanceledException)
                     when (cancellation.IsCancellationRequested)
