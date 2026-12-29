@@ -1,4 +1,5 @@
-﻿using DashDock.Services.Memos;
+﻿using System.Collections.ObjectModel;
+using DashDock.Services.Memos;
 using MaterialDesignThemes.Wpf;
 
 namespace DashDock.ViewModels
@@ -14,22 +15,61 @@ namespace DashDock.ViewModels
         private CancellationTokenSource? postMemoCancellation;
         private AsyncDelegateCommand? postMemoCommand;
         private DelegateCommand? cancelPostMemoCommand;
+        private DelegateCommand? addTagCommand;
+        private DelegateCommand<string>? removeTagCommand;
         private bool visible;
         private bool canCancel;
         private bool hasError;
         private string notificationMessage = string.Empty;
         private DelegateCommand? acknowledgeNotificationCommand;
         private string text = string.Empty;
+        private string inputTag = string.Empty;
 
-        public QuickPostAreaViewModel(IMemosApiClient memosApiClient)
+        public QuickPostAreaViewModel(IMemosApiClient memosApiClient, TimeSpan? postMemoGracePeriod = null)
         {
             this.memosApiClient = memosApiClient;
+            if (postMemoGracePeriod.HasValue)
+            {
+                this.postMemoGracePeriod = postMemoGracePeriod.Value;
+            }
         }
+
+        public ObservableCollection<string> Tags { get; } = new ();
+
+        public string InputTag
+        {
+            get => inputTag;
+            set
+            {
+                if (SetProperty(ref inputTag, value))
+                {
+                    addTagCommand?.RaiseCanExecuteChanged();
+                }
+            }
+        }
+
+        public DelegateCommand AddTagCommand =>
+            addTagCommand ??= new DelegateCommand(AddTag, () => !string.IsNullOrWhiteSpace(InputTag))
+                .ObservesProperty(() => InputTag);
+
+        public DelegateCommand<string> RemoveTagCommand =>
+            removeTagCommand ??= new DelegateCommand<string>(tag =>
+            {
+                if (!string.IsNullOrEmpty(tag))
+                {
+                    Tags.Remove(tag);
+                }
+            });
 
         public AsyncDelegateCommand PostMemoCommand =>
             postMemoCommand ??= new AsyncDelegateCommand(async () =>
             {
-                if (string.IsNullOrWhiteSpace(Text))
+                if (!string.IsNullOrWhiteSpace(InputTag))
+                {
+                    AddTag();
+                }
+
+                if (string.IsNullOrWhiteSpace(Text) && Tags.Count == 0)
                 {
                     return;
                 }
@@ -44,6 +84,7 @@ namespace DashDock.ViewModels
                     await Task.Delay(postMemoGracePeriod, cancellation.Token);
                     await PostMemo(cancellation.Token);
                     Text = string.Empty;
+                    Tags.Clear();
                 }
                 catch (OperationCanceledException)
                     when (cancellation.IsCancellationRequested)
@@ -101,9 +142,34 @@ namespace DashDock.ViewModels
             HasError = true;
         }
 
+        private void AddTag()
+        {
+            var tag = InputTag?.Trim();
+            if (string.IsNullOrWhiteSpace(tag))
+            {
+                return;
+            }
+
+            if (!Tags.Contains(tag))
+            {
+                Tags.Add(tag);
+            }
+
+            InputTag = string.Empty;
+        }
+
         private async Task PostMemo(CancellationToken cancellationToken)
         {
-            var content = Text;
+            var tagString = Tags.Count > 0
+                ? string.Join(" ", Tags.Select(t => t.StartsWith("#") ? t : $"#{t}"))
+                : string.Empty;
+
+            var content = string.IsNullOrWhiteSpace(Text)
+                ? tagString
+                : string.IsNullOrWhiteSpace(tagString)
+                    ? Text
+                    : $"{Text}\n{tagString}";
+
             await memosApiClient.CreateMemoAsync(content, cancellationToken: cancellationToken);
         }
     }
