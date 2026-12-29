@@ -11,13 +11,16 @@ namespace DashDock.Services
 
         Task PostTimeEntryAsync(TimeEntry timeEntry);
 
-        Task<TimeEntry> GetCurrentTimeEntryAsync();
+        Task<TimeEntry?> GetCurrentTimeEntryAsync();
 
         List<string> GetFrequentTaskNames();
 
         /// <summary>
         /// タスク名をリストに追加し、設定ファイルへ保存します。
         /// </summary>
+        /// <param name="taskName">
+        /// する追加するタスク名
+        /// </param>
         void AddFrequentTaskName(string taskName);
     }
 }

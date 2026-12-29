@@ -17,13 +17,38 @@ namespace DashDock.Tests.Services
         [TestCase(null)]
         [TestCase("")]
         [TestCase("   ")]
-        public void GetPublicContributionsAsync_ユーザー名が無効な場合_ArgumentExceptionがスローされること(string? invalidUserName)
+        public async Task GetPublicContributionsAsync_ユーザー名が無効な場合_空のカレンダーが返ること(string? invalidUserName)
         {
+            // Arrange
             using var httpClient = new HttpClient();
             var service = new GitHubPublicContributionService(httpClient);
 
-            Assert.ThrowsAsync<ArgumentException>(async () =>
-                await service.GetPublicContributionsAsync(invalidUserName!));
+            // Act
+            var result = await service.GetPublicContributionsAsync(invalidUserName!);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+
+            var today = DateTime.Today;
+            var expectedDaysCount = DateTime.DaysInMonth(today.Year, today.Month);
+            var allDays = result.Weeks.SelectMany(w => w.Days).ToList();
+
+            Assert.Multiple(() =>
+            {
+                // 総合計が 0 であること
+                Assert.That(result.TotalContributions, Is.EqualTo(0));
+
+                // 当月の日数分のデータが存在すること
+                Assert.That(allDays.Count, Is.EqualTo(expectedDaysCount));
+
+                // すべての日の Count と Level が 0 であること
+                Assert.That(allDays.All(d => d.Count == 0), Is.True);
+                Assert.That(allDays.All(d => d.Level == 0), Is.True);
+
+                // 先頭の日付が当月1日、末尾の日付が当月末日であること
+                Assert.That(allDays.First().Date, Is.EqualTo(new DateTime(today.Year, today.Month, 1)));
+                Assert.That(allDays.Last().Date, Is.EqualTo(new DateTime(today.Year, today.Month, expectedDaysCount)));
+            });
         }
 
         [Test]

@@ -95,7 +95,7 @@ namespace DashDock.Utils
                 fallbackBlue += blue;
                 fallbackCount++;
 
-                RgbToHsl(red, green, blue, out var hue, out var saturation, out var lightness);
+                RgbToHsl(red, green, blue, out _, out var saturation, out var lightness);
 
                 // 彩度の低い色や、極端に暗い/明るいピクセルを除外
                 if (saturation >= MinSaturationThreshold

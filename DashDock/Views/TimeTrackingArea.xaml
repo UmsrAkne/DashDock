@@ -8,26 +8,15 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:viewModels="clr-namespace:DashDock.ViewModels"
     d:DataContext="{d:DesignInstance viewModels:TimeTrackingAreaViewModel}"
-    d:DesignHeight="300"
+    d:DesignHeight="60"
     d:DesignWidth="400"
     mc:Ignorable="d">
-
     <UserControl.Resources>
         <!-- デフォルト文字色 -->
         <Style TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource LightFgBrush}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-
-        <!-- 状態バッジ用アニメーション（脈打つエフェクト） -->
-        <Storyboard x:Key="PulseAnimation" RepeatBehavior="Forever">
-            <DoubleAnimation
-                AutoReverse="True"
-                Storyboard.TargetProperty="Opacity"
-                From="1.0"
-                To="0.3"
-                Duration="0:0:1" />
-        </Storyboard>
     </UserControl.Resources>
 
     <b:Interaction.Triggers>
@@ -36,100 +25,71 @@
         </b:EventTrigger>
     </b:Interaction.Triggers>
 
-    <!-- 外枠カード：少し角丸 -->
+    <!-- 外枠カード：1行用に上下パディングと角丸を調整 -->
     <Border
-        Padding="16,16,16,4"
+        Padding="12,4,12,2"
         Background="{StaticResource MediumBgBrush}"
-        CornerRadius="10">
-
+        CornerRadius="8">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- 1. ヘッダー & ステータスバッジ -->
-            <DockPanel Grid.Row="0" LastChildFill="False">
+            <!-- メインの1行エリア -->
+            <Grid Grid.Row="0" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <!-- 経過時間（最重要）: 自動幅 -->
+                    <ColumnDefinition Width="Auto" />
+                    <!-- 区切り余白 -->
+                    <ColumnDefinition Width="Auto" />
+                    <!-- タスク名: 残りの幅をすべて使用 -->
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
-                <TextBlock
-                    Margin="0,2,0,4"
+                <Border
+                    Grid.Column="0"
+                    Padding="8,3"
                     VerticalAlignment="Center"
-                    DockPanel.Dock="Left"
-                    FontSize="16"
+                    Background="#12000000"
+                    BorderBrush="#1AFFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="5">
+                    <TextBlock
+                        FontFamily="Consolas, Cascadia Code, Segoe UI Mono, monospace"
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Foreground="{Binding CurrentEntry.Description, Converter={StaticResource StringToBrushConverter}}"
+                        Text="{Binding ElapsedTimeSpan, StringFormat={}{0:hh\\:mm\\:ss}, ConverterCulture=ja-JP}" />
+                </Border>
+
+                <!-- タスク色と連動したカラーバー -->
+                <Border
+                    Grid.Column="1"
+                    Width="3"
+                    Height="20"
+                    Margin="12,0"
+                    VerticalAlignment="Center"
+                    Background="{Binding CurrentEntry.Description, Converter={StaticResource StringToBrushConverter}}"
+                    CornerRadius="1.5" />
+
+                <!-- タスク名 -->
+                <TextBlock
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    FontSize="20"
                     FontWeight="SemiBold"
                     Foreground="{Binding CurrentEntry.Description, Converter={StaticResource StringToBrushConverter}}"
+                    Opacity="0.85"
                     Text="{Binding CurrentEntry.Description, TargetNullValue='(No Task Selected)'}"
                     TextTrimming="CharacterEllipsis"
                     ToolTip="{Binding CurrentEntry.Description}" />
+            </Grid>
 
-                <!-- 稼働中バッジ (緑の丸 + LIVE/PROGRESS) -->
-                <Border
-                    Height="25"
-                    Padding="8,2"
-                    VerticalAlignment="Center"
-                    Background="#2200E676"
-                    BorderBrush="#FF00E676"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    DockPanel.Dock="Right">
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse
-                            Width="6"
-                            Height="6"
-                            Margin="0,0,6,0"
-                            Fill="#FF00E676">
-                            <Ellipse.Triggers>
-                                <EventTrigger RoutedEvent="Loaded">
-                                    <BeginStoryboard Storyboard="{StaticResource PulseAnimation}" />
-                                </EventTrigger>
-                            </Ellipse.Triggers>
-                        </Ellipse>
-                        <TextBlock
-                            FontSize="10"
-                            FontWeight="Bold"
-                            Foreground="#FF00E676"
-                            Text="TRACKING" />
-                    </StackPanel>
-                </Border>
-            </DockPanel>
-
-            <!-- 2. タスク名（Description）を目立たせる -->
-            <!-- 3. メインの経過時間表示（デジタル時計風に大きく） -->
-            <Border
-                Grid.Row="1"
-                Margin="0,8,0,2"
-                Padding="12,5"
-                Background="#15000000"
-                CornerRadius="6">
-                <DockPanel>
-
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        DockPanel.Dock="Left"
-                        FontFamily="Consolas, Cascadia Code, Segoe UI Mono, monospace"
-                        FontSize="24"
-                        FontWeight="DemiBold"
-                        Foreground="{Binding CurrentEntry.Description, Converter={StaticResource StringToBrushConverter}}"
-                        Text="{Binding ElapsedTimeSpan, StringFormat={}{0:hh\\:mm\\:ss}, ConverterCulture=ja-JP}" />
-
-                    <StackPanel
-                        Margin="0,0,0,2"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Bottom"
-                        Opacity="0.5"
-                        Orientation="Horizontal">
-                        <!-- クロックアイコン代わりの記号や文字 -->
-                        <TextBlock FontSize="11" Text="▶ Started: " />
-                        <TextBlock FontSize="11" Text="{Binding CurrentEntry.StartTime, StringFormat='{}{0:yyyy/MM/dd HH:mm:ss}'}" />
-                    </StackPanel>
-
-                </DockPanel>
-            </Border>
-
+            <!-- 3. プログレスバー（最下部に細く配置） -->
             <ProgressBar
-                Grid.Row="2"
-                Height="3"
+                Grid.Row="1"
+                Height="2"
                 Background="Transparent"
                 BorderThickness="0"
                 Foreground="{Binding CurrentEntry.Description, Converter={StaticResource StringToBrushConverter}}"

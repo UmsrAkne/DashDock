@@ -53,7 +53,7 @@ namespace DashDock.Services
             }
         }
 
-        public async Task<TimeEntry> GetCurrentTimeEntryAsync()
+        public async Task<TimeEntry?> GetCurrentTimeEntryAsync()
         {
             try
             {
@@ -109,13 +109,17 @@ namespace DashDock.Services
 
         private class TaskStartRequest
         {
+            // ReSharper disable once UnusedMember.Local
+            // 使ってないように見えて使ってる
             [JsonPropertyName("key")]
             [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
             public string? Key { get; set; }
 
+            // ReSharper disable once UnusedAutoPropertyAccessor.Local
             [JsonPropertyName("ds")]
             public string Description { get; set; } = string.Empty;
 
+            // ReSharper disable once UnusedAutoPropertyAccessor.Local
             [JsonPropertyName("minutes")]
             public int Minutes { get; set; }
         }
