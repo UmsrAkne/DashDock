@@ -43,13 +43,12 @@ namespace DashDock.ViewModels
 
         public bool CanExpand { get; set; } = true;
 
-        public bool HasError { get; }
-
         protected override TimeSpan Interval { get; } = TimeSpan.FromMinutes(70);
 
         /// <summary>
         ///     取得したカレンダーから当月の1日〜末日までのデータを生成します。
         /// </summary>
+        /// <param name="calendar">データを入力するカレンダー</param>
         public void UpdateCurrentMonthDays(ContributionCalendar? calendar)
         {
             var now = DateTime.Today;

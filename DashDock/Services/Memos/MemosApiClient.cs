@@ -11,6 +11,10 @@ namespace DashDock.Services.Memos
         private readonly HttpClient httpClient;
         private readonly JsonSerializerOptions jsonOptions;
 
+        /// <summary>
+        /// <see cref="MemosApiClient"/> クラスの新しいインスタンスを初期化します。
+        /// </summary>
+        /// <param name="httpClient">HTTP 通信に使用する <see cref="HttpClient"/> インスタンス。</param>
         public MemosApiClient(HttpClient httpClient)
         {
             this.httpClient = httpClient;
@@ -24,6 +28,10 @@ namespace DashDock.Services.Memos
         /// <summary>
         /// メモを新規作成（投稿）します。
         /// </summary>
+        /// <param name="content">作成するメモの本文内容。</param>
+        /// <param name="visibility">メモの公開範囲（デフォルトは "PRIVATE"）。</param>
+        /// <param name="cancellationToken">処理をキャンセルするためのキャンセレーション トークン。</param>
+        /// <returns>作成されたメモのレスポンス JSON 文字列を表すタスク。</returns>
         public async Task<string> CreateMemoAsync(
             string content,
             string visibility = "PRIVATE",
@@ -51,6 +59,10 @@ namespace DashDock.Services.Memos
         /// <summary>
         /// 画像アタッチメント一覧を取得します。
         /// </summary>
+        /// <param name="pageSize">1 ページあたりに取得する最大件数（デフォルトは 50）。</param>
+        /// <param name="pageToken">次ページを取得するためのページトークン。null の場合は最初のページを取得します。</param>
+        /// <param name="cancellationToken">処理をキャンセルするためのキャンセレーション トークン。</param>
+        /// <returns>画像アタッチメント一覧を含む <see cref="ListAttachmentsResponse"/> を表すタスク。</returns>
         public async Task<ListAttachmentsResponse> GetImageAttachmentsAsync(
             int pageSize = 50,
             string? pageToken = null,
@@ -85,6 +97,9 @@ namespace DashDock.Services.Memos
         /// <summary>
         /// アタッチメントの画像バイナリをバイト配列としてダウンロードします。
         /// </summary>
+        /// <param name="attachment">ダウンロード対象のアタッチメント情報。</param>
+        /// <param name="cancellationToken">処理をキャンセルするためのキャンセレーション トークン。</param>
+        /// <returns>ダウンロードされた画像バイナリのバイト配列を表すタスク。</returns>
         public async Task<byte[]> DownloadAttachmentBytesAsync(
             AttachmentDto attachment,
             CancellationToken cancellationToken = default)
@@ -104,6 +119,8 @@ namespace DashDock.Services.Memos
         /// <summary>
         /// アタッチメントのダウンロードURLを構築します。
         /// </summary>
+        /// <param name="attachment">URL を構築する対象のアタッチメント情報。</param>
+        /// <returns>構築されたダウンロード URL 文字列。</returns>
         private string BuildDownloadUrl(AttachmentDto attachment)
         {
             // S3 などの外部ストレージ直リンクが存在する場合は優先

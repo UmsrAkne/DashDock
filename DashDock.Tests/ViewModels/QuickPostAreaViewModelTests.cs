@@ -1,5 +1,4 @@
-﻿using System.Collections.ObjectModel;
-using DashDock.Services.Memos;
+﻿using DashDock.Services.Memos;
 using DashDock.ViewModels;
 using Moq;
 

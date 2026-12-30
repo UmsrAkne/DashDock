@@ -45,7 +45,7 @@ namespace DashDock.ViewModels
             service.FrequentTaskNameAdded += OnFrequentTaskNameAdded;
         }
 
-        public ObservableCollection<string> FrequentTaskNames { get; set; } = new ();
+        public ObservableCollection<string> FrequentTaskNames { get; set; }
 
         public int OffsetTimeMinutes { get => offsetTimeMinutes; set => SetProperty(ref offsetTimeMinutes, value); }
 

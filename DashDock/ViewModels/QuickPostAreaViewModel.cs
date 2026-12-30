@@ -144,7 +144,7 @@ namespace DashDock.ViewModels
 
         private void AddTag()
         {
-            var tag = InputTag?.Trim();
+            var tag = InputTag.Trim();
             if (string.IsNullOrWhiteSpace(tag))
             {
                 return;
