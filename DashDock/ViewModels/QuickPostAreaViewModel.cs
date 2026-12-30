@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using DashDock.Models.Memos;
 using DashDock.Services.Memos;
 using MaterialDesignThemes.Wpf;
 
@@ -34,7 +35,7 @@ namespace DashDock.ViewModels
             }
         }
 
-        public ObservableCollection<string> Tags { get; } = new ();
+        public ObservableCollection<MemosTag> Tags { get; } = new ();
 
         public string InputTag
         {
@@ -55,9 +56,11 @@ namespace DashDock.ViewModels
         public DelegateCommand<string> RemoveTagCommand =>
             removeTagCommand ??= new DelegateCommand<string>(tag =>
             {
-                if (!string.IsNullOrEmpty(tag))
+                var target = Tags.FirstOrDefault(t => t.Content == tag);
+
+                if (target != null)
                 {
-                    Tags.Remove(tag);
+                    Tags.Remove(target);
                 }
             });
 
@@ -145,14 +148,15 @@ namespace DashDock.ViewModels
         private void AddTag()
         {
             var tag = InputTag.Trim();
+            var memosTag = new MemosTag() { Content = tag, };
             if (string.IsNullOrWhiteSpace(tag))
             {
                 return;
             }
 
-            if (!Tags.Contains(tag))
+            if (Tags.FirstOrDefault(t => t.Content == memosTag.Content) == null)
             {
-                Tags.Add(tag);
+                Tags.Add(memosTag);
             }
 
             InputTag = string.Empty;
@@ -161,7 +165,7 @@ namespace DashDock.ViewModels
         private async Task PostMemo(CancellationToken cancellationToken)
         {
             var tagString = Tags.Count > 0
-                ? string.Join(" ", Tags.Select(t => t.StartsWith("#") ? t : $"#{t}"))
+                ? string.Join(" ", Tags.Select(t => t.Content.StartsWith("#") ? t.Content : $"#{t.Content}"))
                 : string.Empty;
 
             var content = string.IsNullOrWhiteSpace(Text)

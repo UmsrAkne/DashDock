@@ -1,4 +1,5 @@
-﻿using DashDock.Services.Memos;
+﻿using DashDock.Models.Memos;
+using DashDock.Services.Memos;
 using DashDock.ViewModels;
 using Moq;
 
@@ -67,7 +68,7 @@ namespace DashDock.Tests.ViewModels
 
             vm.AddTagCommand.Execute();
 
-            Assert.That(vm.Tags, Contains.Item("myTag"));
+            Assert.That(vm.Tags, Has.Some.Matches<MemosTag>(tag => tag.Content == "myTag"));
             Assert.That(vm.Tags.Count, Is.EqualTo(1));
             Assert.That(vm.InputTag, Is.EqualTo(string.Empty));
         }
@@ -104,8 +105,8 @@ namespace DashDock.Tests.ViewModels
 
             vm.RemoveTagCommand.Execute("tag1");
 
-            Assert.That(vm.Tags, Does.Not.Contain("tag1"));
-            Assert.That(vm.Tags, Contains.Item("tag2"));
+            Assert.That(vm.Tags, Has.None.Matches<MemosTag>(tag => tag.Content == "tag1"));
+            Assert.That(vm.Tags, Has.Some.Matches<MemosTag>(tag => tag.Content == "tag2"));
         }
 
         [Test]
@@ -145,8 +146,9 @@ namespace DashDock.Tests.ViewModels
             {
                 Text = "Hello",
             };
-            vm.Tags.Add("dev");
-            vm.Tags.Add("#release");
+
+            vm.Tags.Add(new MemosTag() { Content = "dev", });
+            vm.Tags.Add(new MemosTag() { Content = "#release", });
 
             await vm.PostMemoCommand.Execute();
 
