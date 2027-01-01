@@ -59,7 +59,14 @@
                 AcceptsReturn="True"
                 AcceptsTab="True"
                 FontSize="16"
-                Text="{Binding Text}" />
+                Text="{Binding Text}">
+                <TextBox.InputBindings>
+                    <KeyBinding
+                        Key="Enter"
+                        Command="{Binding PostMemoCommand}"
+                        Modifiers="Control" />
+                </TextBox.InputBindings>
+            </TextBox>
 
             <Border
                 Grid.Row="1"
@@ -150,7 +157,7 @@
                             <TextBlock
                                 Margin="10,0"
                                 FontSize="16"
-                                Text="Post" />
+                                Text="Post ( C-Enter )" />
                             <materialDesign:PackIcon Kind="PaperAirplane" RenderTransformOrigin="0.5,0.5">
                                 <materialDesign:PackIcon.RenderTransform>
                                     <RotateTransform Angle="-45" />
