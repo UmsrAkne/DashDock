@@ -18,6 +18,7 @@ namespace DashDock.ViewModels
         private DelegateCommand? cancelPostMemoCommand;
         private DelegateCommand? addTagCommand;
         private DelegateCommand<string>? removeTagCommand;
+        private DelegateCommand<MemosTag>? toggleTagCommand;
         private bool visible;
         private bool canCancel;
         private bool hasError;
@@ -64,6 +65,15 @@ namespace DashDock.ViewModels
                 }
             });
 
+        public DelegateCommand<MemosTag> ToggleTagCommand =>
+            toggleTagCommand ??= new DelegateCommand<MemosTag>(tag =>
+            {
+                if (tag != null)
+                {
+                    tag.IsEnabled = !tag.IsEnabled;
+                }
+            });
+
         public AsyncDelegateCommand PostMemoCommand =>
             postMemoCommand ??= new AsyncDelegateCommand(async () =>
             {
@@ -72,7 +82,7 @@ namespace DashDock.ViewModels
                     AddTag();
                 }
 
-                if (string.IsNullOrWhiteSpace(Text) && Tags.Count == 0)
+                if (string.IsNullOrWhiteSpace(Text) && !Tags.Any(t => t.IsEnabled))
                 {
                     return;
                 }
@@ -147,7 +157,7 @@ namespace DashDock.ViewModels
         private void AddTag()
         {
             var tag = InputTag.Trim();
-            var memosTag = new MemosTag() { Content = tag, };
+            var memosTag = new MemosTag() { Content = tag, IsEnabled = true, };
             if (string.IsNullOrWhiteSpace(tag))
             {
                 return;
@@ -163,8 +173,9 @@ namespace DashDock.ViewModels
 
         private async Task PostMemo(CancellationToken cancellationToken)
         {
-            var tagString = Tags.Count > 0
-                ? string.Join(" ", Tags.Select(t => t.Content.StartsWith("#") ? t.Content : $"#{t.Content}"))
+            var enabledTags = Tags.Where(t => t.IsEnabled).ToList();
+            var tagString = enabledTags.Count > 0
+                ? string.Join(" ", enabledTags.Select(t => t.Content.StartsWith("#") ? t.Content : $"#{t.Content}"))
                 : string.Empty;
 
             var content = string.IsNullOrWhiteSpace(Text)

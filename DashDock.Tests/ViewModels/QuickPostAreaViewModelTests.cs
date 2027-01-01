@@ -17,6 +17,27 @@ namespace DashDock.Tests.ViewModels
         }
 
         [Test]
+        public void MemosTag_デフォルトでIsEnabledがTrueでプロパティ変更通知が行われること()
+        {
+            var tag = new MemosTag { Content = "test" };
+            Assert.That(tag.IsEnabled, Is.True);
+
+            var propertyChangedRaised = false;
+            tag.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(MemosTag.IsEnabled))
+                {
+                    propertyChangedRaised = true;
+                }
+            };
+
+            tag.IsEnabled = false;
+
+            Assert.That(propertyChangedRaised, Is.True);
+            Assert.That(tag.IsEnabled, Is.False);
+        }
+
+        [Test]
         public void InitialState_Tagsは空でInputTagは空文字であること()
         {
             var vm = new QuickPostAreaViewModel(memosApiClientMock.Object, TimeSpan.Zero);
@@ -68,7 +89,7 @@ namespace DashDock.Tests.ViewModels
 
             vm.AddTagCommand.Execute();
 
-            Assert.That(vm.Tags, Has.Some.Matches<MemosTag>(tag => tag.Content == "myTag"));
+            Assert.That(vm.Tags, Has.Some.Matches<MemosTag>(tag => tag.Content == "myTag" && tag.IsEnabled));
             Assert.That(vm.Tags.Count, Is.EqualTo(1));
             Assert.That(vm.InputTag, Is.EqualTo(string.Empty));
         }
@@ -87,6 +108,20 @@ namespace DashDock.Tests.ViewModels
 
             Assert.That(vm.Tags.Count, Is.EqualTo(1));
             Assert.That(vm.InputTag, Is.EqualTo(string.Empty));
+        }
+
+        [Test]
+        public void ToggleTagCommand_指定されたタグのIsEnabledがトグルされること()
+        {
+            var vm = new QuickPostAreaViewModel(memosApiClientMock.Object, TimeSpan.Zero);
+            var tag = new MemosTag { Content = "tag1", IsEnabled = true };
+            vm.Tags.Add(tag);
+
+            vm.ToggleTagCommand.Execute(tag);
+            Assert.That(tag.IsEnabled, Is.False);
+
+            vm.ToggleTagCommand.Execute(tag);
+            Assert.That(tag.IsEnabled, Is.True);
         }
 
         [Test]
@@ -156,6 +191,48 @@ namespace DashDock.Tests.ViewModels
             Assert.That(vm.Text, Is.EqualTo(string.Empty));
             Assert.That(vm.Tags, Has.Some.Matches<MemosTag>(tag => tag.Content == "dev"));
             Assert.That(vm.Tags, Has.Some.Matches<MemosTag>(tag => tag.Content == "#release"));
+        }
+
+        [Test]
+        public async Task PostMemoCommand_有効なタグのみがテキストに結合されて投稿されること()
+        {
+            string? postedContent = null;
+            memosApiClientMock
+                .Setup(c => c.CreateMemoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Callback<string, string, CancellationToken>((content, _, _) => postedContent = content)
+                .ReturnsAsync("ok");
+
+            var vm = new QuickPostAreaViewModel(memosApiClientMock.Object, TimeSpan.Zero)
+            {
+                Text = "Hello",
+            };
+
+            vm.Tags.Add(new MemosTag() { Content = "dev", IsEnabled = true });
+            vm.Tags.Add(new MemosTag() { Content = "ignore", IsEnabled = false });
+            vm.Tags.Add(new MemosTag() { Content = "#release", IsEnabled = true });
+
+            await vm.PostMemoCommand.Execute();
+
+            Assert.That(postedContent, Is.EqualTo("Hello\n#dev #release"));
+            Assert.That(vm.Text, Is.EqualTo(string.Empty));
+            Assert.That(vm.Tags.Count, Is.EqualTo(3));
+        }
+
+        [Test]
+        public async Task PostMemoCommand_すべてのタグが無効でTextも空の場合はAPI呼び出しを行わないこと()
+        {
+            var vm = new QuickPostAreaViewModel(memosApiClientMock.Object, TimeSpan.Zero)
+            {
+                Text = "   ",
+            };
+
+            vm.Tags.Add(new MemosTag() { Content = "dev", IsEnabled = false });
+
+            await vm.PostMemoCommand.Execute();
+
+            memosApiClientMock.Verify(
+                c => c.CreateMemoAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+                Times.Never);
         }
 
         [Test]

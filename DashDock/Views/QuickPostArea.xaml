@@ -5,6 +5,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:memos="clr-namespace:DashDock.Models.Memos"
     xmlns:viewModels="clr-namespace:DashDock.ViewModels"
     d:DataContext="{d:DesignInstance viewModels:QuickPostAreaViewModel}"
     d:DesignHeight="300"
@@ -78,24 +79,43 @@
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
-                            <DataTemplate>
+                            <DataTemplate DataType="{x:Type memos:MemosTag}">
                                 <Border
                                     Margin="2,0"
                                     Padding="6,2"
-                                    Background="#2A2D34"
-                                    BorderBrush="#44FFFFFF"
                                     BorderThickness="1"
-                                    CornerRadius="4">
+                                    CornerRadius="4"
+                                    Cursor="Hand">
+                                    <Border.InputBindings>
+                                        <MouseBinding
+                                            Command="{Binding DataContext.ToggleTagCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            MouseAction="LeftClick" />
+                                    </Border.InputBindings>
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#2A2D34" />
+                                            <Setter Property="BorderBrush" Value="#44FFFFFF" />
+                                            <Setter Property="Opacity" Value="1.0" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                                    <Setter Property="Background" Value="#1E2024" />
+                                                    <Setter Property="BorderBrush" Value="#22FFFFFF" />
+                                                    <Setter Property="Opacity" Value="0.5" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
                                     <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
                                         <TextBlock
                                             Padding="3,0"
                                             VerticalAlignment="Center"
                                             FontSize="16"
                                             Foreground="{StaticResource LightFgBrush}"
-                                            Text="{Binding}" />
+                                            Text="{Binding Content}" />
                                         <Button
                                             Command="{Binding DataContext.RemoveTagCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}"
+                                            CommandParameter="{Binding Content}"
                                             Content="×"
                                             Style="{StaticResource TagDeleteButtonStyle}" />
                                     </StackPanel>
