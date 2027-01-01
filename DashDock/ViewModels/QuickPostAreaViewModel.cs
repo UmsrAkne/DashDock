@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using DashDock.Models.Memos;
 using DashDock.Services.Memos;
 using MaterialDesignThemes.Wpf;
 
@@ -17,6 +18,7 @@ namespace DashDock.ViewModels
         private DelegateCommand? cancelPostMemoCommand;
         private DelegateCommand? addTagCommand;
         private DelegateCommand<string>? removeTagCommand;
+        private DelegateCommand<MemosTag>? toggleTagCommand;
         private bool visible;
         private bool canCancel;
         private bool hasError;
@@ -34,7 +36,7 @@ namespace DashDock.ViewModels
             }
         }
 
-        public ObservableCollection<string> Tags { get; } = new ();
+        public ObservableCollection<MemosTag> Tags { get; } = new ();
 
         public string InputTag
         {
@@ -55,9 +57,20 @@ namespace DashDock.ViewModels
         public DelegateCommand<string> RemoveTagCommand =>
             removeTagCommand ??= new DelegateCommand<string>(tag =>
             {
-                if (!string.IsNullOrEmpty(tag))
+                var target = Tags.FirstOrDefault(t => t.Content == tag);
+
+                if (target != null)
                 {
-                    Tags.Remove(tag);
+                    Tags.Remove(target);
+                }
+            });
+
+        public DelegateCommand<MemosTag> ToggleTagCommand =>
+            toggleTagCommand ??= new DelegateCommand<MemosTag>(tag =>
+            {
+                if (tag != null)
+                {
+                    tag.IsEnabled = !tag.IsEnabled;
                 }
             });
 
@@ -69,7 +82,7 @@ namespace DashDock.ViewModels
                     AddTag();
                 }
 
-                if (string.IsNullOrWhiteSpace(Text) && Tags.Count == 0)
+                if (string.IsNullOrWhiteSpace(Text) && !Tags.Any(t => t.IsEnabled))
                 {
                     return;
                 }
@@ -84,7 +97,6 @@ namespace DashDock.ViewModels
                     await Task.Delay(postMemoGracePeriod, cancellation.Token);
                     await PostMemo(cancellation.Token);
                     Text = string.Empty;
-                    Tags.Clear();
                 }
                 catch (OperationCanceledException)
                     when (cancellation.IsCancellationRequested)
@@ -144,15 +156,16 @@ namespace DashDock.ViewModels
 
         private void AddTag()
         {
-            var tag = InputTag?.Trim();
+            var tag = InputTag.Trim();
+            var memosTag = new MemosTag() { Content = tag, IsEnabled = true, };
             if (string.IsNullOrWhiteSpace(tag))
             {
                 return;
             }
 
-            if (!Tags.Contains(tag))
+            if (Tags.FirstOrDefault(t => t.Content == memosTag.Content) == null)
             {
-                Tags.Add(tag);
+                Tags.Add(memosTag);
             }
 
             InputTag = string.Empty;
@@ -160,8 +173,9 @@ namespace DashDock.ViewModels
 
         private async Task PostMemo(CancellationToken cancellationToken)
         {
-            var tagString = Tags.Count > 0
-                ? string.Join(" ", Tags.Select(t => t.StartsWith("#") ? t : $"#{t}"))
+            var enabledTags = Tags.Where(t => t.IsEnabled).ToList();
+            var tagString = enabledTags.Count > 0
+                ? string.Join(" ", enabledTags.Select(t => t.Content.StartsWith("#") ? t.Content : $"#{t.Content}"))
                 : string.Empty;
 
             var content = string.IsNullOrWhiteSpace(Text)

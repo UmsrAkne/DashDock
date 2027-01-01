@@ -3,7 +3,9 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:memos="clr-namespace:DashDock.Models.Memos"
     xmlns:viewModels="clr-namespace:DashDock.ViewModels"
     d:DataContext="{d:DesignInstance viewModels:QuickPostAreaViewModel}"
     d:DesignHeight="300"
@@ -57,7 +59,14 @@
                 AcceptsReturn="True"
                 AcceptsTab="True"
                 FontSize="16"
-                Text="{Binding Text}" />
+                Text="{Binding Text}">
+                <TextBox.InputBindings>
+                    <KeyBinding
+                        Key="Enter"
+                        Command="{Binding PostMemoCommand}"
+                        Modifiers="Control" />
+                </TextBox.InputBindings>
+            </TextBox>
 
             <Border
                 Grid.Row="1"
@@ -77,24 +86,43 @@
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
-                            <DataTemplate>
+                            <DataTemplate DataType="{x:Type memos:MemosTag}">
                                 <Border
                                     Margin="2,0"
                                     Padding="6,2"
-                                    Background="#2A2D34"
-                                    BorderBrush="#44FFFFFF"
                                     BorderThickness="1"
-                                    CornerRadius="4">
+                                    CornerRadius="4"
+                                    Cursor="Hand">
+                                    <Border.InputBindings>
+                                        <MouseBinding
+                                            Command="{Binding DataContext.ToggleTagCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            MouseAction="LeftClick" />
+                                    </Border.InputBindings>
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#2A2D34" />
+                                            <Setter Property="BorderBrush" Value="#44FFFFFF" />
+                                            <Setter Property="Opacity" Value="1.0" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                                    <Setter Property="Background" Value="#1E2024" />
+                                                    <Setter Property="BorderBrush" Value="#22FFFFFF" />
+                                                    <Setter Property="Opacity" Value="0.5" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
                                     <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
                                         <TextBlock
                                             Padding="3,0"
                                             VerticalAlignment="Center"
                                             FontSize="16"
                                             Foreground="{StaticResource LightFgBrush}"
-                                            Text="{Binding}" />
+                                            Text="{Binding Content}" />
                                         <Button
                                             Command="{Binding DataContext.RemoveTagCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}"
+                                            CommandParameter="{Binding Content}"
                                             Content="×"
                                             Style="{StaticResource TagDeleteButtonStyle}" />
                                     </StackPanel>
@@ -118,14 +146,26 @@
 
             <StackPanel
                 Grid.Row="2"
-                Margin="2"
+                Margin="2,4,2,2"
                 HorizontalAlignment="Right"
                 Orientation="Horizontal">
 
-                <Button
-                    Margin="10,0"
-                    Command="{Binding PostMemoCommand}"
-                    Content="投稿">
+                <Button Margin="10,0" Command="{Binding PostMemoCommand}">
+
+                    <Button.Content>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock
+                                Margin="10,0"
+                                FontSize="16"
+                                Text="Post ( C-Enter )" />
+                            <materialDesign:PackIcon Kind="PaperAirplane" RenderTransformOrigin="0.5,0.5">
+                                <materialDesign:PackIcon.RenderTransform>
+                                    <RotateTransform Angle="-45" />
+                                </materialDesign:PackIcon.RenderTransform>
+                            </materialDesign:PackIcon>
+                        </StackPanel>
+                    </Button.Content>
+
                     <Button.Style>
                         <Style BasedOn="{StaticResource {x:Type Button}}" TargetType="Button">
 
@@ -139,10 +179,14 @@
                 </Button>
 
                 <!-- 投稿中のキャンセル可能時間だけ表示するボタン -->
-                <Button
-                    Margin="10,0"
-                    Command="{Binding CancelPostMemoCommand}"
-                    Content="キャンセル">
+                <Button Margin="10,0" Command="{Binding CancelPostMemoCommand}">
+                    <Button.Content>
+                        <TextBlock
+                            Margin="10,0"
+                            FontSize="16"
+                            Foreground="#DD6666"
+                            Text="Cancel" />
+                    </Button.Content>
                     <Button.Style>
                         <Style BasedOn="{StaticResource {x:Type Button}}" TargetType="Button">
 
