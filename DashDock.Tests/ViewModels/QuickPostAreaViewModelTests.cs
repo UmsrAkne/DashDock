@@ -129,12 +129,12 @@ namespace DashDock.Tests.ViewModels
             Assert.That(postedContent, Does.Contain("メモの本文"));
             Assert.That(postedContent, Does.Contain("#uncommittedTag"));
             Assert.That(vm.Text, Is.EqualTo(string.Empty));
-            Assert.That(vm.Tags, Is.Empty);
             Assert.That(vm.InputTag, Is.EqualTo(string.Empty));
+            Assert.That(vm.Tags.Count, Is.EqualTo(1));
         }
 
         [Test]
-        public async Task PostMemoCommand_TextとTagsが結合されてAPIに渡され投稿後にクリアされること()
+        public async Task PostMemoCommand_TextとTagsが結合されてAPIに渡され投稿後にクリアされTagsが保持されること()
         {
             string? postedContent = null;
             memosApiClientMock
@@ -154,7 +154,8 @@ namespace DashDock.Tests.ViewModels
 
             Assert.That(postedContent, Is.EqualTo("Hello\n#dev #release"));
             Assert.That(vm.Text, Is.EqualTo(string.Empty));
-            Assert.That(vm.Tags, Is.Empty);
+            Assert.That(vm.Tags, Has.Some.Matches<MemosTag>(tag => tag.Content == "dev"));
+            Assert.That(vm.Tags, Has.Some.Matches<MemosTag>(tag => tag.Content == "#release"));
         }
 
         [Test]
